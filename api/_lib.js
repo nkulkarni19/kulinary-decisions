@@ -115,6 +115,7 @@ const FIELD_MASK = [
   "places.id", "places.displayName", "places.primaryTypeDisplayName", "places.rating",
   "places.userRatingCount", "places.priceLevel", "places.formattedAddress", "places.location",
   "places.photos", "places.googleMapsUri", "places.currentOpeningHours.openNow",
+  "places.reviews", // up to 5 per place; moves the search to Google's "Enterprise + Atmosphere" tier (1,000 free/month)
 ].join(",");
 
 const PRICE = {
@@ -197,10 +198,23 @@ async function searchPlaces(opts) {
       photo: p.photos?.[0]?.name || null,
       distance: d,
       mins: driveMins(d),
+      reviews5: slimReviews(p.reviews),
     };
   });
   places = places.filter((p) => p.distance == null || p.distance <= maxMi);
   return rank(places, opts.sort);
+}
+
+// Keep what the card needs. Google requires showing who wrote each review, with a link to them.
+function slimReviews(list) {
+  return (list || []).slice(0, 5).map((r) => ({
+    author: r.authorAttribution?.displayName || "Google user",
+    authorUrl: r.authorAttribution?.uri || "",
+    rating: r.rating ?? null,
+    when: r.relativePublishTimeDescription || "",
+    text: String(r.text?.text || r.originalText?.text || "").slice(0, 900),
+    url: r.googleMapsUri || "",
+  })).filter((r) => r.text || r.rating);
 }
 
 function rank(places, sort) {
@@ -248,22 +262,28 @@ function mockPlaces(opts, c, maxMi) {
       price: (i % 3) + 1, address: `${100 + i * 37} Santa Teresa Blvd, San Jose, CA`,
       openNow: i % 5 !== 0, mapsUrl: "https://maps.google.com/?q=" + encodeURIComponent(name),
       photo: null, distance: d, mins: driveMins(d),
+      reviews5: i === 11 ? [] : [
+        { author: "Sample Reviewer", authorUrl: "", rating: 5, when: "2 weeks ago", text: `Sample review for ${name}. Generous portions, friendly staff, and the wait was shorter than expected. Would come back with the family.`, url: "" },
+        { author: "Another Sample", authorUrl: "", rating: 3, when: "a month ago", text: "Sample review. Food was solid but parking was tough on a Friday night.", url: "" },
+      ],
     };
   });
   return rank(all.filter((p) => p.distance <= maxMi), opts.sort);
 }
 
 // ---------- session state ----------
-async function loadState(code) {
+async function loadState(code, withReviews) {
   const s = await kv.getJSON("s:" + code);
   if (!s) return null;
+  // reviews live under their own key so the every-2.5s status check stays small
+  const reviews = withReviews ? (await kv.getJSON(`s:${code}:rv`)) || {} : null;
   const members = await kv.hgetall(`s:${code}:m`); // id -> JSON {name}
   const swipes = {};
   for (const id of Object.keys(members)) swipes[id] = await kv.hgetall(`s:${code}:w:${id}`);
-  return { s, members, swipes };
+  return { s, members, swipes, reviews };
 }
 
-function summarize({ s, members, swipes }, me) {
+function summarize({ s, members, swipes, reviews }, me) {
   const total = s.places.length;
   const mem = Object.entries(members).map(([id, v]) => ({ id, ...JSON.parse(v) }));
   const stat = (id) => {
@@ -286,7 +306,8 @@ function summarize({ s, members, swipes }, me) {
   const waitingOnInvites = people.some((p) => !p.joined);
   const matches = ids.length >= 2 && !waitingOnInvites ? s.places.filter((p) => ids.every((id) => swipes[id]?.[p.id] === "1")).map((p) => p.id) : [];
   return {
-    code: s.code, host: s.host, filters: s.filters, places: s.places, mock: !!s.mock,
+    code: s.code, host: s.host, filters: s.filters, mock: !!s.mock,
+    places: reviews ? s.places.map((p) => ({ ...p, reviews5: reviews[p.id] || [] })) : s.places,
     people, matches, tally, mySwipes: swipes[me] || {}, total,
   };
 }

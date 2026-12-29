@@ -26,7 +26,7 @@ module.exports = async (req, res) => {
 
     if (b.member !== st.s.host || !existing)
       await L.kv.hset(`s:${code}:m`, { [b.member]: JSON.stringify(slot ? { name, slot } : { name }) });
-    L.send(res, 200, L.summarize(await L.loadState(code), b.member));
+    L.send(res, 200, L.summarize(await L.loadState(code, true), b.member));
   } catch (e) {
     console.error(e);
     L.send(res, 500, { error: e.message || "Server error" });

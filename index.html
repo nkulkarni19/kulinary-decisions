@@ -145,6 +145,21 @@
   .tag { font-size: 13px; font-weight: 700; background: var(--s3); padding: 5px 10px; border-radius: 999px; }
   .tag.open { color: var(--green); } .tag.closed { color: var(--nope); }
   .meta a { color: var(--muted); font-size: 13px; font-weight: 600; margin-left: auto; }
+  .tag.rv { border: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: #3a3a3a; cursor: pointer; }
+  .tapnote { position: absolute; top: 12px; right: 12px; z-index: 2; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+  .rvhead { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; color: var(--muted); font-size: 14px; }
+  .rvhead b { color: var(--ink); font-size: 20px; }
+  .rv-item { background: var(--s3); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+  .rv-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .rv-top a, .rv-top b { color: var(--ink); font-weight: 700; text-decoration: none; }
+  .rv-stars { color: #ffc864; letter-spacing: 1px; }
+  .rv-text { font-size: 14.5px; line-height: 1.45; color: #e6e6e6; white-space: pre-line; }
+  .rv-more { background: none; border: 0; color: var(--green); font: inherit; font-weight: 700; font-size: 13px; padding: 4px 0 0; cursor: pointer; }
+  .rv-vote { display: flex; gap: 8px; margin-top: 14px; }
+  .rv-vote .btn { margin: 0; }
+  .rv-vote .btn.no { background: transparent; color: var(--nope); border: 1.5px solid var(--nope); }
+  .gattr { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .item .info { cursor: pointer; }
   .stamp { position: absolute; top: 24px; z-index: 2; font-weight: 900; font-size: 32px; padding: 4px 14px; border: 4px solid; border-radius: 12px; opacity: 0; letter-spacing: .04em; }
   .stamp.yes { left: 18px; color: var(--green); transform: rotate(-12deg); }
   .stamp.no { right: 18px; color: var(--nope); transform: rotate(12deg); }
@@ -361,6 +376,9 @@ let pendingVotes = {};   // placeId -> "1"/"0", optimistic until the server echo
 let requeue = [];        // ids brought back by Undo
 let undoStack = [];      // ids in the order I voted (for Undo)
 let tab = "swipe";
+let reviewCache = {};    // placeId -> reviews (sent once on join, not on every status check)
+function ingest(s) { for (const p of s.places) if (p.reviews5) reviewCache[p.id] = p.reviews5; return s; }
+const rvOf = (p) => reviewCache[p.id] || [];
 const filters = { cuisine: "anything", sort: "rating", drive: "15", maxPrice: 4, openNow: true, lat: null, lng: null, place: "" };
 const invitees = [];
 
@@ -486,6 +504,7 @@ $("#create").onclick = async () => {
 
 // ---------- session ----------
 function enterSession(s, fresh) {
+  reviewCache = {}; ingest(s);
   code = s.code; state = s; seenMatches = new Set(s.matches); pendingVotes = {}; requeue = []; undoStack = [];
   window.history.replaceState(null, "", "/?join=" + code);
   $("#codeTxt").textContent = code;
@@ -584,6 +603,7 @@ function cardHTML(p, front) {
   const img = photo(p);
   return `<div class="card ${front ? "front" : "back"}" data-id="${esc(p.id)}">
     <div class="stamp yes">YES</div><div class="stamp no">NOPE</div>
+    ${front && rvOf(p).length ? `<div class="tapnote">Tap for reviews</div>` : ""}
     <div class="photo" ${img ? `style="background-image:url('${img}')"` : ""}>
       ${img ? "" : `<div class="ph">${emojiFor(p)}</div>`}
       <div class="nm"><h2>${esc(p.name)}</h2><div>${esc(p.type)}${p.price ? " · " + price(p.price) : ""}</div></div>
@@ -592,6 +612,7 @@ function cardHTML(p, front) {
       ${p.rating ? `<span class="tag">★ ${p.rating} <span style="color:var(--muted);font-weight:500">(${p.reviews.toLocaleString()})</span></span>` : ""}
       ${mins(p) ? `<span class="tag">${mins(p)}</span>` : ""}
       ${p.openNow === true ? `<span class="tag open">Open</span>` : p.openNow === false ? `<span class="tag closed">Closed</span>` : ""}
+      ${rvOf(p).length ? `<span class="tag rv">💬 ${rvOf(p).length} reviews</span>` : ""}
       ${p.mapsUrl ? `<a href="${esc(p.mapsUrl)}" target="_blank" rel="noopener">Menu ↗</a>` : ""}
     </div></div>`;
 }
@@ -608,6 +629,7 @@ function drag(card) {
   const end = () => {
     if (!down) return; down = false;
     const v = Math.abs(dx) / Math.max(1, performance.now() - t0);
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && performance.now() - t0 < 400) { card.style.transform = ""; return openReviews(card.dataset.id, true); }
     if (Math.abs(dx) > card.offsetWidth * 0.28 || (Math.abs(dx) > 40 && v > 0.6)) return fling(card, dx > 0);
     card.style.transition = "transform .25s"; card.style.transform = ""; yes.style.opacity = no.style.opacity = 0; dx = dy = 0;
   };
@@ -640,7 +662,7 @@ $("#btnUndo").onclick = () => {
 
 function itemHTML(p, extra, cls = "") {
   const img = photo(p);
-  return `<div class="item ${cls}"><div class="thumb" ${img ? `style="background-image:url('${img}')"` : ""}>${img ? "" : emojiFor(p)}</div>
+  return `<div class="item ${cls}" data-pid="${esc(p.id)}"><div class="thumb" ${img ? `style="background-image:url('${img}')"` : ""}>${img ? "" : emojiFor(p)}</div>
     <div class="info"><b>${esc(p.name)}</b><span>${p.rating ? "★ " + p.rating + " · " : ""}${price(p.price)}${p.mins != null ? " · ~" + p.mins + " min" : ""}${p.likes ? " · " + p.likes + " of " + state.people.filter((x) => x.joined).length + " said yes" : ""}</span></div>${extra}</div>`;
 }
 function renderVotes() {
@@ -741,6 +763,37 @@ function wireWhoSheet() {
 $("#whoBar").onclick = openWhoSheet;
 $("#share").onclick = () => openInviteSheet(false);
 
+// ---------- reviews ----------
+const stars = (n) => n ? "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n)) : "";
+function openReviews(id, fromDeck) {
+  const p = placeById(id); if (!p) return;
+  const rs = rvOf(p);
+  const canVote = fromDeck && myVote(id) == null && $("#deck .card.front")?.dataset.id === id;
+  openSheet(`<h2>${esc(p.name)}</h2>
+    <div class="rvhead">${p.rating ? `<b>★ ${p.rating}</b><span>${p.reviews.toLocaleString()} Google reviews</span>` : ""}${p.mins != null ? `<span>· 🚗 ~${p.mins} min</span>` : ""}</div>
+    ${rs.length ? rs.map((r, i) => {
+      const long = r.text.length > 260;
+      return `<div class="rv-item"><div class="rv-top"><span>${r.authorUrl ? `<a href="${esc(r.authorUrl)}" target="_blank" rel="noopener">${esc(r.author)}</a>` : `<b>${esc(r.author)}</b>`} · ${esc(r.when)}</span><span class="rv-stars">${stars(r.rating)}</span></div>
+        <div class="rv-text" data-full="${esc(r.text)}">${esc(long ? r.text.slice(0, 240).trim() + "…" : r.text)}</div>
+        ${long ? `<button class="rv-more">Read more</button>` : ""}</div>`;
+    }).join("") : `<div class="sub" style="margin-bottom:10px">Google didn't send any written reviews for this place.</div>`}
+    ${p.mapsUrl ? `<a class="btn ghost" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener" style="text-decoration:none">All reviews, menu &amp; photos on Google Maps ↗</a>` : ""}
+    <div class="gattr">Reviews from Google. Showing up to 5 that Google picks as most relevant.</div>
+    ${canVote ? `<div class="rv-vote"><button class="btn no" id="rvNo">✕ No</button><button class="btn" id="rvYes">♥ Yes</button></div>` : ""}`, "reviews");
+  $("#sheet").querySelectorAll(".rv-more").forEach((b) => b.onclick = () => {
+    const t = b.previousElementSibling; t.textContent = t.dataset.full; b.remove();
+  });
+  if (canVote) {
+    const go = (like) => { closeSheet(); setTimeout(() => fling($("#deck .card.front"), like), 120); };
+    $("#rvYes").onclick = () => go(true); $("#rvNo").onclick = () => go(false);
+    $("#sheetClose").textContent = "Back to swiping";
+  }
+}
+for (const v of ["#votesView", "#resView"]) $(v).addEventListener("click", (e) => {
+  if (e.target.closest("button, a")) return;
+  const it = e.target.closest(".item[data-pid]"); if (it) openReviews(it.dataset.pid, false);
+});
+
 // ---------- coach + match ----------
 function showCoach() {
   const c = $("#coach");
@@ -749,6 +802,7 @@ function showCoach() {
     <div class="rules">
       <div class="rule"><div class="g" style="color:var(--green)">♥ →</div><div><b>Swipe right = Yes</b>I'd eat here</div></div>
       <div class="rule"><div class="g" style="color:var(--nope)">← ✕</div><div><b>Swipe left = No</b>Not feeling it</div></div>
+      <div class="rule"><div class="g">💬</div><div><b>Tap a card</b>to read Google reviews first</div></div>
       <div class="rule"><div class="g" style="color:#ffd24d">↩</div><div><b>Oops? Tap Undo</b>Or change any vote later in “My votes”</div></div>
     </div>
     <div class="sub" style="margin-bottom:8px">Prefer tapping? Use the Yes and No buttons.</div>

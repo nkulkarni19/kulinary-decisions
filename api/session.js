@@ -6,9 +6,9 @@ const L = require("./_lib");
 module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
-      const { code, member } = L.query(req);
+      const { code, member, full } = L.query(req);
       if (!L.isCode(code)) return L.send(res, 400, { error: "Bad code" });
-      const st = await L.loadState(code);
+      const st = await L.loadState(code, full === "1");
       if (!st) return L.send(res, 404, { error: "This dinner has expired (they last 24 hours)" });
       return L.send(res, 200, L.summarize(st, member));
     }
@@ -50,7 +50,9 @@ module.exports = async (req, res) => {
     if (filters.lat == null && !filters.place)
       return L.send(res, 400, { error: "Tap “Use my location” or type a ZIP code first." });
 
-    const places = await L.searchPlaces(filters);
+    const found = await L.searchPlaces(filters);
+    const reviews = Object.fromEntries(found.map((p) => [p.id, p.reviews5 || []]));
+    const places = found.map(({ reviews5, ...p }) => p);
     if (!places.length)
       return L.send(res, 404, { error: "No restaurants matched. Try a longer drive, a different craving, or turn off “Open right now”." });
 
@@ -62,8 +64,9 @@ module.exports = async (req, res) => {
     const { lat, lng, ...publicFilters } = filters; // don't hand out exact coordinates
     const invited = names.slice(0, 10).map((n) => ({ id: L.newSlot(), name: n }));
     await L.kv.setJSON("s:" + code, { code, host: b.member, filters: publicFilters, places, invited, mock: L.MOCK, createdAt: Date.now() });
+    await L.kv.setJSON(`s:${code}:rv`, reviews);
     await L.kv.hset(`s:${code}:m`, { [b.member]: JSON.stringify({ name }) });
-    return L.send(res, 200, L.summarize(await L.loadState(code), b.member));
+    return L.send(res, 200, L.summarize(await L.loadState(code, true), b.member));
   } catch (e) {
     console.error(e);
     L.send(res, 500, { error: e.message || "Server error" });
