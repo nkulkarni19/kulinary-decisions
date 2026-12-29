@@ -8,13 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kulinary">
+<meta name="apple-mobile-web-app-title" content="Kulinary Decisions">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #121212; --s1: #181818; --s2: #212121; --s3: #2a2a2a; --line: #333; --ink: #fff; --muted: #a7a7a7;
@@ -220,6 +220,47 @@
   @keyframes pop { from { transform: scale(.6); opacity: 0 } }
   .toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #fff; color: #000; font-weight: 700; padding: 11px 18px; border-radius: 12px; font-size: 14px; z-index: 70; max-width: 90vw; text-align: center; }
   @media (max-height: 700px) { h1 { font-size: 32px; margin-top: 18px } .vbtn .c { width: 56px; height: 56px; font-size: 24px } .actions { margin-top: 10px } .photo .nm h2 { font-size: 23px } .whobar { padding: 8px 10px } .tabs { margin: 8px 0 } }
+
+  /* ---------- wow layer ---------- */
+  :root { --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; }
+  body { background: var(--bg); }
+  body::before, body::after { content: ""; position: fixed; z-index: -1; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(70px); opacity: .22; pointer-events: none; }
+  body::before { background: radial-gradient(circle, #ff385c 0%, transparent 65%); top: -30vmax; left: -25vmax; animation: drift1 18s ease-in-out infinite alternate; }
+  body::after { background: radial-gradient(circle, #1ed760 0%, transparent 65%); bottom: -35vmax; right: -30vmax; opacity: .14; animation: drift2 22s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform: translate(12vmax, 8vmax) scale(1.1) } }
+  @keyframes drift2 { to { transform: translate(-10vmax, -12vmax) scale(1.15) } }
+  .wrap { position: relative; }
+  h1, h2, .brand, .panel h3, .sec, .photo .nm h2, .overlay h1, .coach h2, .sheet h2, .pagetitle, .empty h2, .listh { font-family: var(--display); }
+  .brand { font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: #fff; gap: 8px; white-space: nowrap; }
+  .brand span { background: linear-gradient(100deg, #ff385c, #ff8a5b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .brand img { box-shadow: 0 6px 18px -6px rgba(255,56,92,.8); }
+  h1 { font-size: 50px; font-weight: 800; letter-spacing: -.045em; line-height: .95; margin: 34px 0 14px; }
+  h1 em { background: linear-gradient(100deg, #1ed760, #b8f56a 45%, #1ed760 90%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
+  @keyframes shine { to { background-position: -200% 0 } }
+  .pagetitle { font-size: 34px; font-weight: 800; letter-spacing: -.04em; margin: 22px 0 2px; }
+  .sec { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .panel, .step, .whobar, .locbtn, .toggle, .item { background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.07); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .locbtn.good { border-color: var(--green); }
+  .item.match { border-color: var(--green); box-shadow: 0 0 24px -8px rgba(30,215,96,.7); }
+  .panel h3 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+  .step .n { background: linear-gradient(135deg, #ff385c, #ff8a5b); color: #fff; font-family: var(--display); }
+  .btn { box-shadow: 0 10px 28px -10px rgba(30,215,96,.75), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .12s, box-shadow .2s; }
+  .btn.ghost, .btn.dark { box-shadow: none; }
+  .btn.ghost { border-color: rgba(255,255,255,.35); }
+  .chip.on, .seg button.on, .tabs button.on { box-shadow: 0 6px 18px -8px rgba(255,255,255,.6); }
+  .card { border-radius: 24px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06); transition: box-shadow .15s; }
+  .photo .nm h2 { font-size: 32px; font-weight: 800; letter-spacing: -.035em; line-height: .98; }
+  .stamp { font-family: var(--display); font-weight: 800; }
+  .vbtn.yes .c { box-shadow: 0 10px 30px -8px rgba(30,215,96,.8); }
+  .vbtn.no .c { box-shadow: 0 10px 30px -12px rgba(241,94,108,.7); }
+  .overlay h1 { font-size: 64px; letter-spacing: -.05em; line-height: .9; }
+  .confetti { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 55; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translate(var(--x), 110vh) rotate(var(--r)); opacity: .9 } }
+  .rise { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) } }
+  @media (max-width: 370px) { .brand { font-size: 16.5px } .brand img { width: 26px; height: 26px } .pill-btn { padding: 8px 11px; font-size: 13px } h1 { font-size: 42px } }
+  @media (max-height: 700px) { h1 { font-size: 40px; margin-top: 20px } .photo .nm h2 { font-size: 25px } }
+  @media (prefers-reduced-motion: reduce) { body::before, body::after, h1 em, .rise { animation: none !important } }
 </style>
 </head>
 <body>
@@ -227,11 +268,11 @@
 
   <!-- HOME -->
   <section id="home">
-    <div class="brand"><img src="/icon.svg" alt=""><span>Kulinary Decisions</span></div>
-    <h1>Stop arguing.<br><em>Start eating.</em></h1>
-    <p class="lede">Everyone swipes on the same nearby restaurants. When you all say yes to one, dinner's decided.</p>
+    <div class="brand"><img src="/icon.svg" alt=""><span>Kulinary</span> Decisions</div>
+    <h1 class="rise">Stop arguing.<br><em>Start eating.</em></h1>
+    <p class="lede rise" style="--d:.08s">Everyone swipes on the same nearby restaurants. When you all say yes to one, dinner's decided.</p>
 
-    <div class="steps">
+    <div class="steps rise" style="--d:.16s">
       <div class="step"><div class="n">1</div><div><b>One person starts a dinner</b> and picks what's nearby.</div></div>
       <div class="step"><div class="n">2</div><div><b>They text the invite</b> to everyone eating.</div></div>
       <div class="step"><div class="n">3</div><div><b>Everyone swipes.</b> Right for yes, left for no. A match pops up when you agree.</div></div>
@@ -240,14 +281,14 @@
     <label class="sec" for="name" style="margin-top:6px">First, your name</label>
     <input id="name" type="text" maxlength="24" placeholder="e.g. Nik" autocomplete="given-name" enterkeyhint="done">
 
-    <div class="panel">
+    <div class="panel rise" style="--d:.24s">
       <h3>🍽️ Picking the food? <button class="tip" data-tip="host">?</button></h3>
       <div class="tipbox hidden" data-tipbox="host">You choose the area, craving, and how far you'll drive. You'll then get a link to text the people you're eating with.</div>
       <p>Start a dinner, then invite people to vote.</p>
       <button class="btn" id="goHost" style="margin-top:0">Start a dinner</button>
     </div>
 
-    <div class="panel">
+    <div class="panel rise" style="--d:.32s">
       <h3>📩 Got invited? <button class="tip" data-tip="join">?</button></h3>
       <div class="tipbox hidden" data-tipbox="join">If someone texted you a link, just tap it and you'll land right in their dinner. No link? Ask them for the 4-letter code on their screen (top right, next to "Invite").</div>
       <p>Tap the link they texted you, or type their 4-letter code.</p>
@@ -261,9 +302,10 @@
 
   <!-- SETUP -->
   <section id="setup" class="hidden">
-    <div class="top"><div class="brand"><img src="/icon.svg" alt=""><span>New dinner</span></div><button class="pill-btn" data-back>Back</button></div>
+    <div class="top"><div class="brand"><img src="/icon.svg" alt=""><span>Kulinary</span> Decisions</div><button class="pill-btn" data-back>Back</button></div>
     <div id="mockBanner" class="banner hidden">Showing sample restaurants (no Google key set up).</div>
 
+    <h2 class="pagetitle">Plan a dinner</h2>
     <div class="sec">Where are you starting from?</div>
     <button class="locbtn" id="useLoc"><div class="ic">📍</div><div><b id="locTitle">Use my location</b><small id="locSub">Most accurate for drive times</small></div></button>
     <div id="locErr" class="err hidden"></div>
@@ -318,7 +360,7 @@
   <!-- SESSION -->
   <section id="session" class="hidden" style="display:flex;flex-direction:column">
     <div class="top">
-      <div class="brand"><img src="/icon.svg" alt=""><span>Kulinary</span></div>
+      <div class="brand"><img src="/icon.svg" alt=""><span>Kulinary</span> Decisions</div>
       <button class="pill-btn" id="share">Invite · <span id="codeTxt"></span></button>
     </div>
     <button class="whobar" id="whoBar"><div class="avs" id="avs"></div><div class="whotxt" id="whoTxt"></div><div class="go">See all ›</div></button>
@@ -625,13 +667,15 @@ function drag(card) {
     if (!down) return; dx = e.clientX - x0; dy = e.clientY - y0;
     card.style.transform = `translate(${dx}px, ${dy * 0.35}px) rotate(${dx / 18}deg)`;
     yes.style.opacity = Math.max(0, Math.min(1, dx / 80)); no.style.opacity = Math.max(0, Math.min(1, -dx / 80));
+    const k = Math.min(1, Math.abs(dx) / 120);
+    card.style.boxShadow = `0 30px 60px -20px rgba(0,0,0,.9), 0 0 ${40 * k}px ${6 * k}px ${dx > 0 ? `rgba(30,215,96,${.55 * k})` : `rgba(241,94,108,${.55 * k})`}`;
   });
   const end = () => {
     if (!down) return; down = false;
     const v = Math.abs(dx) / Math.max(1, performance.now() - t0);
     if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && performance.now() - t0 < 400) { card.style.transform = ""; return openReviews(card.dataset.id, true); }
     if (Math.abs(dx) > card.offsetWidth * 0.28 || (Math.abs(dx) > 40 && v > 0.6)) return fling(card, dx > 0);
-    card.style.transition = "transform .25s"; card.style.transform = ""; yes.style.opacity = no.style.opacity = 0; dx = dy = 0;
+    card.style.transition = "transform .25s"; card.style.transform = ""; card.style.boxShadow = ""; yes.style.opacity = no.style.opacity = 0; dx = dy = 0;
   };
   card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
 }
@@ -810,6 +854,17 @@ function showCoach() {
   c.classList.remove("hidden");
   $("#gotIt").onclick = () => { store.set("kv_coach", "1"); c.classList.add("hidden"); };
 }
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cols = ["#1ed760", "#ff385c", "#ffc864", "#ffffff", "#ff8a5b", "#509bf5"];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement("div"); c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw"; c.style.background = cols[i % cols.length];
+    c.style.setProperty("--x", (Math.random() * 160 - 80) + "px"); c.style.setProperty("--r", (Math.random() * 900 - 450) + "deg");
+    c.style.animationDuration = (1.8 + Math.random() * 1.6) + "s"; c.style.animationDelay = Math.random() * .4 + "s";
+    document.body.append(c); setTimeout(() => c.remove(), 4200);
+  }
+}
 function celebrate(p) {
   if (!p) return;
   const o = $("#overlay");
@@ -817,7 +872,7 @@ function celebrate(p) {
     <p>Everyone said yes to <b>${esc(p.name)}</b></p>
     ${p.mapsUrl ? `<a class="btn" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Let's go ↗</a>` : ""}
     <button class="btn ghost" id="keep">Keep swiping</button></div>`;
-  o.classList.remove("hidden");
+  o.classList.remove("hidden"); confetti();
   $("#keep").onclick = () => o.classList.add("hidden");
 }
 
