@@ -4,135 +4,207 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kulinary Decisions</title>
-<meta name="theme-color" content="#ff5a36">
+<meta name="theme-color" content="#121212">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kulinary">
+<meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #fff8ef; --ink: #2a1a12; --muted: #8a7466; --line: #ecdccb;
-    --hot: #ff5a36; --hot2: #ff8a3d; --yes: #18a46b; --no: #e2453c; --card: #ffffff;
-    --r: 22px;
+    --bg: #121212; --s1: #181818; --s2: #212121; --s3: #2a2a2a; --line: #333; --ink: #fff; --muted: #a7a7a7;
+    --green: #1ed760; --green-d: #1db954; --coral: #ff385c; --coral2: #e61e4d; --nope: #f15e6c;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: "Figtree", system-ui, sans-serif; }
   body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); overscroll-behavior: none; }
-  .wrap { max-width: 460px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 14px 18px 20px; }
   button, a, .chip, .card { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-  #session { height: calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 0; }
-  #swipeView { min-height: 0; }
-  #resView { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; min-height: 0; }
-  h1, h2, .brand { font-family: "Fraunces", Georgia, serif; letter-spacing: -0.02em; margin: 0; }
-  .brand { font-size: 22px; font-weight: 900; color: var(--hot); display: flex; align-items: center; gap: 8px; }
-  .brand img { width: 30px; height: 30px; }
-  .hero { margin: 36px 0 24px; }
-  .hero h1 { font-size: 44px; line-height: 1; font-weight: 900; }
-  .hero h1 em { font-style: normal; color: var(--hot); }
-  .hero p { color: var(--muted); font-size: 17px; margin: 12px 0 0; }
-  label.f { display: block; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 18px 0 8px; }
-  input[type=text], input[type=password] {
-    width: 100%; font: inherit; font-size: 17px; padding: 14px 16px; border-radius: 14px;
-    border: 2px solid var(--line); background: #fff; color: var(--ink); outline: none;
-  }
-  input:focus { border-color: var(--hot); }
-  .btn {
-    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
-    font: inherit; font-weight: 700; font-size: 17px; padding: 16px; border-radius: 16px; border: 0;
-    background: linear-gradient(135deg, var(--hot), var(--hot2)); color: #fff; cursor: pointer;
-    box-shadow: 0 8px 20px -8px rgba(255, 90, 54, .7); margin-top: 14px;
-  }
-  .btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
-  .btn:disabled { opacity: .5; }
-  .row { display: flex; gap: 10px; align-items: center; }
-  .or { text-align: center; color: var(--muted); margin: 18px 0 4px; font-size: 14px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip {
-    font: inherit; font-size: 15px; padding: 9px 14px; border-radius: 999px; border: 2px solid var(--line);
-    background: #fff; color: var(--ink); cursor: pointer;
-  }
-  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .seg { display: flex; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 3px; }
-  .seg button { flex: 1; font: inherit; font-size: 14px; font-weight: 700; padding: 10px 4px; border: 0; border-radius: 11px; background: none; color: var(--muted); cursor: pointer; }
-  .seg button.on { background: var(--hot); color: #fff; }
-  input[type=range] { width: 100%; accent-color: var(--hot); }
-  .toggle { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-top: 18px; font-weight: 700; }
-  .toggle input { width: 22px; height: 22px; accent-color: var(--hot); }
-  .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
-  .err { background: #fde8e6; color: #9b2118; padding: 12px 14px; border-radius: 12px; margin-top: 14px; font-size: 15px; }
-  .banner { background: #fff1d6; color: #7a5200; padding: 8px 12px; border-radius: 10px; font-size: 13px; margin-top: 10px; }
+  button { font-family: inherit; }
+  .wrap { max-width: 460px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 14px 18px 22px; }
   .hidden { display: none !important; }
 
-  /* session header */
-  .top { display: flex; justify-content: space-between; align-items: center; }
-  .codepill { font-weight: 700; font-size: 14px; background: #fff; border: 2px solid var(--line); padding: 7px 12px; border-radius: 999px; cursor: pointer; }
-  .people { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
-  .person { font-size: 13px; background: #fff; border: 1.5px solid var(--line); padding: 5px 10px; border-radius: 999px; }
-  .person b { color: var(--hot); }
-  .tabs { display: flex; gap: 6px; margin: 10px 0 12px; }
-  .tabs button { flex: 1; font: inherit; font-weight: 700; padding: 10px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
-  .tabs button.on { color: var(--ink); border-color: var(--ink); }
-  .tabs .count { background: var(--hot); color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 12px; margin-left: 4px; }
+  /* brand */
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 19px; letter-spacing: -.02em; }
+  .brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .brand span { background: linear-gradient(90deg, #ff385c, #ff7a59); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pill-btn { font: inherit; font-weight: 700; font-size: 14px; color: var(--ink); background: var(--s2); border: 0; padding: 9px 14px; border-radius: 999px; cursor: pointer; }
+
+  /* type */
+  h1 { font-size: 38px; line-height: 1.02; font-weight: 900; letter-spacing: -.035em; margin: 30px 0 10px; }
+  h1 em { font-style: normal; color: var(--green); }
+  .lede { color: var(--muted); font-size: 16px; line-height: 1.45; margin: 0 0 20px; }
+  .sec { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; margin: 22px 0 10px; }
+  .sub { color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 6px; }
+
+  /* how it works */
+  .steps { display: grid; gap: 8px; margin-bottom: 18px; }
+  .step { display: flex; gap: 12px; align-items: center; background: var(--s1); border-radius: 14px; padding: 12px 14px; font-size: 14px; color: #ddd; }
+  .step b { color: #fff; }
+  .step .n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--s3); color: var(--green); }
+
+  /* panels */
+  .panel { background: var(--s1); border-radius: 18px; padding: 16px; margin-top: 12px; }
+  .panel h3 { margin: 0; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .panel p { margin: 4px 0 12px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+
+  /* inputs */
+  input[type=text] {
+    width: 100%; font: inherit; font-size: 16px; padding: 13px 15px; border-radius: 12px;
+    border: 2px solid transparent; background: var(--s3); color: var(--ink); outline: none;
+  }
+  input::placeholder { color: #777; }
+  input:focus { border-color: var(--ink); }
+  .codebox { text-transform: uppercase; letter-spacing: .25em; font-weight: 800; text-align: center; }
+  .row { display: flex; gap: 8px; align-items: center; }
+
+  /* buttons */
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; font: inherit; font-weight: 800; font-size: 16px;
+    padding: 15px; border-radius: 999px; border: 0; background: var(--green); color: #000; cursor: pointer; margin-top: 12px; letter-spacing: .01em; }
+  .btn:active { transform: scale(.98); background: var(--green-d); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid #727272; }
+  .btn.dark { background: var(--s3); color: var(--ink); }
+  .btn.small { width: auto; padding: 10px 16px; font-size: 14px; margin: 0; }
+  .btn:disabled { opacity: .5; }
+  .err { background: rgba(241,94,108,.14); color: #ffb3b9; padding: 12px 14px; border-radius: 12px; margin-top: 12px; font-size: 14px; line-height: 1.4; }
+  .ok { background: rgba(30,215,96,.12); color: #8ef0b0; padding: 10px 14px; border-radius: 12px; margin-top: 10px; font-size: 14px; }
+  .banner { background: #3a2f12; color: #ffd98a; padding: 9px 12px; border-radius: 10px; font-size: 13px; margin-top: 12px; }
+
+  /* tooltips */
+  .tip { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--s3); color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
+  .tip.on { background: var(--ink); color: #000; }
+  .tipbox { background: #2f2f2f; color: #eee; font-size: 13.5px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; margin: -2px 0 10px; font-weight: 500; }
+
+  /* chips + segments */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--s3); color: var(--ink); cursor: pointer; }
+  .chip.on { background: var(--ink); color: #000; }
+  .chip .x { margin-left: 6px; opacity: .6; }
+  .seg { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 6px; }
+  .seg button { font: inherit; font-size: 13.5px; font-weight: 700; padding: 11px 4px; border: 0; border-radius: 12px; background: var(--s3); color: var(--ink); cursor: pointer; line-height: 1.15; }
+  .seg button small { display: block; font-weight: 500; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .seg button.on { background: var(--ink); color: #000; }
+  .seg button.on small { color: #444; }
+  .toggle { display: flex; justify-content: space-between; align-items: center; background: var(--s1); border-radius: 14px; padding: 13px 16px; margin-top: 18px; font-weight: 700; }
+  .switch { position: relative; width: 46px; height: 28px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: #555; border-radius: 99px; transition: .2s; }
+  .switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: .2s; }
+  .switch input:checked + span { background: var(--green); }
+  .switch input:checked + span::after { transform: translateX(18px); }
+
+  /* location */
+  .locbtn { display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; text-align: left; background: var(--s1); border: 2px solid transparent; color: var(--ink); border-radius: 14px; padding: 13px 14px; cursor: pointer; }
+  .locbtn .ic { width: 36px; height: 36px; border-radius: 50%; background: var(--s3); display: grid; place-items: center; font-size: 17px; flex: none; }
+  .locbtn b { display: block; font-size: 15px; }
+  .locbtn small { color: var(--muted); font-size: 13px; }
+  .locbtn.good { border-color: var(--green); }
+  .locbtn.good .ic { background: var(--green); color: #000; }
+  .or { text-align: center; color: var(--muted); margin: 10px 0; font-size: 13px; }
+
+  /* session */
+  #session { height: calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 0; }
+  .whobar { display: flex; align-items: center; gap: 10px; background: var(--s1); border-radius: 14px; padding: 10px 12px; margin-top: 12px; cursor: pointer; border: 0; color: var(--ink); font: inherit; width: 100%; text-align: left; }
+  .avs { display: flex; }
+  .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #000; border: 2px solid var(--s1); margin-left: -8px; position: relative; }
+  .avs .av:first-child { margin-left: 0; }
+  .av.pending { background: var(--s3) !important; color: var(--muted); border-style: dashed; border-color: #666; }
+  .av .dot { position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--s1); }
+  .whotxt { flex: 1; min-width: 0; font-size: 14px; }
+  .whotxt b { display: block; font-size: 14px; }
+  .whotxt span { color: var(--muted); font-size: 12.5px; }
+  .whobar .go { color: var(--green); font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .tabs { display: flex; gap: 6px; margin: 12px 0; }
+  .tabs button { font: inherit; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--s2); color: var(--ink); cursor: pointer; }
+  .tabs button.on { background: var(--ink); color: #000; }
+  .tabs .count { background: var(--green); color: #000; border-radius: 999px; padding: 0 7px; font-size: 12px; margin-left: 5px; }
+  #swipeView { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #votesView, #resView { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
+  .voteline { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .voteline b { color: var(--ink); }
+  .voteline a { color: var(--green); font-weight: 700; text-decoration: none; margin-left: 6px; }
 
   /* deck */
-  .deck { position: relative; flex: 1; min-height: 300px; }
-  .card {
-    position: absolute; inset: 0; border-radius: var(--r); overflow: hidden; background: var(--card);
-    box-shadow: 0 18px 40px -18px rgba(42, 26, 18, .45); touch-action: none; user-select: none;
-    display: flex; flex-direction: column; will-change: transform;
-  }
-  .card.back { transform: scale(.95) translateY(14px); filter: brightness(.97); }
-  .photo { flex: 1; position: relative; background-size: cover; background-position: center; min-height: 150px; }
-  @media (max-height: 700px) { .hero { margin: 20px 0 14px } .hero h1 { font-size: 36px } .round { width: 60px; height: 60px; font-size: 26px } .actions { margin-top: 12px } .photo .nm h2 { font-size: 25px } .tabs { margin: 8px 0 10px } .tabs button { padding: 8px } }
-  .photo .ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 96px;
-    background: linear-gradient(160deg, #ffb27a, #ff5a36 60%, #c7361b); }
-  .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.55)); }
-  .photo .nm { position: absolute; left: 18px; right: 18px; bottom: 14px; z-index: 1; color: #fff; }
-  .photo .nm h2 { font-size: 30px; line-height: 1.05; font-weight: 900; text-shadow: 0 2px 10px rgba(0,0,0,.3); }
-  .photo .nm div { opacity: .92; font-size: 15px; margin-top: 4px; }
-  .meta { padding: 14px 18px 16px; display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 15px; }
-  .meta .open { color: var(--yes); font-weight: 700; }
-  .meta .closed { color: var(--no); font-weight: 700; }
-  .meta a { color: var(--muted); }
-  .stamp { position: absolute; top: 26px; z-index: 2; font-family: "Fraunces", serif; font-weight: 900; font-size: 34px;
-    padding: 4px 14px; border: 5px solid; border-radius: 12px; opacity: 0; letter-spacing: .04em; }
-  .stamp.yes { left: 20px; color: var(--yes); transform: rotate(-14deg); }
-  .stamp.no { right: 20px; color: var(--no); transform: rotate(14deg); }
-  .actions { display: flex; justify-content: center; gap: 28px; margin-top: 18px; }
-  .round { width: 72px; height: 72px; border-radius: 50%; border: 0; background: #fff; font-size: 30px; cursor: pointer;
-    box-shadow: 0 10px 24px -10px rgba(42,26,18,.5); display: grid; place-items: center; }
-  .round.no { color: var(--no); } .round.yes { color: var(--yes); }
-  .round:active { transform: scale(.92); }
-  .progress { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
-  .empty { text-align: center; padding: 50px 16px; color: var(--muted); }
-  .empty h2 { color: var(--ink); font-size: 26px; margin-bottom: 8px; }
+  .deck { position: relative; flex: 1; min-height: 280px; }
+  .card { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; background: var(--s2); box-shadow: 0 20px 40px -16px rgba(0,0,0,.8);
+    touch-action: none; display: flex; flex-direction: column; will-change: transform; }
+  .card.back { transform: scale(.95) translateY(12px); filter: brightness(.6); }
+  .photo { flex: 1; position: relative; background-size: cover; background-position: center; min-height: 140px; }
+  .photo .ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 92px;
+    background: radial-gradient(circle at 30% 25%, #ff7a59, #ff385c 45%, #8f1230 100%); }
+  .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.85)); }
+  .photo .nm { position: absolute; left: 18px; right: 18px; bottom: 14px; z-index: 1; }
+  .photo .nm h2 { font-size: 27px; line-height: 1.05; font-weight: 900; margin: 0; letter-spacing: -.02em; }
+  .photo .nm div { color: #ddd; font-size: 14.5px; margin-top: 5px; }
+  .meta { padding: 12px 16px 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tag { font-size: 13px; font-weight: 700; background: var(--s3); padding: 5px 10px; border-radius: 999px; }
+  .tag.open { color: var(--green); } .tag.closed { color: var(--nope); }
+  .meta a { color: var(--muted); font-size: 13px; font-weight: 600; margin-left: auto; }
+  .stamp { position: absolute; top: 24px; z-index: 2; font-weight: 900; font-size: 32px; padding: 4px 14px; border: 4px solid; border-radius: 12px; opacity: 0; letter-spacing: .04em; }
+  .stamp.yes { left: 18px; color: var(--green); transform: rotate(-12deg); }
+  .stamp.no { right: 18px; color: var(--nope); transform: rotate(12deg); }
+  .actions { display: flex; justify-content: center; align-items: center; gap: 22px; margin-top: 14px; }
+  .vbtn { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: 0; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 0; }
+  .vbtn .c { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: var(--s2); }
+  .vbtn.no .c { color: var(--nope); border: 2px solid rgba(241,94,108,.5); }
+  .vbtn.yes .c { color: #000; background: var(--green); }
+  .vbtn.undo .c { width: 46px; height: 46px; font-size: 20px; color: #ffd24d; }
+  .vbtn:disabled { opacity: .35; }
+  .vbtn:active .c { transform: scale(.92); }
+  .empty { text-align: center; padding: 34px 10px; color: var(--muted); }
+  .empty h2 { color: var(--ink); font-size: 24px; font-weight: 900; margin: 0 0 8px; }
 
-  /* results */
-  .res { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 12px; display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
-  .res .thumb { width: 64px; height: 64px; border-radius: 12px; background: linear-gradient(160deg, #ffb27a, #ff5a36) center/cover; flex: none; display: grid; place-items: center; font-size: 28px; }
-  .res .info { flex: 1; min-width: 0; }
-  .res .info b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .res .info span { color: var(--muted); font-size: 13px; }
-  .res a.go { font-weight: 700; color: var(--hot); text-decoration: none; font-size: 14px; white-space: nowrap; }
-  .res.match { border-color: var(--yes); }
-  .sect { font-family: "Fraunces", serif; font-weight: 700; font-size: 18px; margin: 18px 0 10px; }
+  /* lists */
+  .item { background: var(--s1); border-radius: 14px; padding: 10px; display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+  .item .thumb { width: 52px; height: 52px; border-radius: 10px; background: linear-gradient(160deg, #ff7a59, #ff385c) center/cover; flex: none; display: grid; place-items: center; font-size: 24px; }
+  .item .info { flex: 1; min-width: 0; }
+  .item .info b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+  .item .info span { color: var(--muted); font-size: 12.5px; }
+  .item a.go { font-weight: 800; color: var(--green); text-decoration: none; font-size: 14px; white-space: nowrap; }
+  .item.match { box-shadow: inset 0 0 0 2px var(--green); }
+  .yn { display: flex; gap: 4px; flex: none; }
+  .yn button { border: 0; font: inherit; font-weight: 800; font-size: 13px; padding: 8px 11px; border-radius: 999px; background: var(--s3); color: var(--muted); cursor: pointer; }
+  .yn button.y.on { background: var(--green); color: #000; }
+  .yn button.n.on { background: var(--nope); color: #000; }
+  .listh { font-weight: 800; font-size: 16px; margin: 14px 0 8px; }
+  .listh:first-child { margin-top: 2px; }
 
-  /* match overlay */
-  .overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px;
-    background: radial-gradient(circle at 50% 40%, rgba(255,138,61,.96), rgba(199,54,27,.97)); color: #fff; text-align: center; }
-  .overlay h1 { font-size: 52px; font-weight: 900; line-height: .95; }
-  .overlay p { font-size: 19px; margin: 14px 0 26px; }
-  .overlay .btn { background: #fff; color: var(--hot); }
-  .overlay .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+  /* sheets + overlays */
+  .scrim { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: 100%; max-width: 480px; background: var(--s2); border-radius: 22px 22px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); max-height: 86dvh; overflow-y: auto; animation: up .25s ease-out; }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: #555; margin: 0 auto 12px; }
+  .sheet h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0 } }
+  .prow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .prow:last-of-type { border-bottom: 0; }
+  .prow .av { margin: 0; border-color: var(--s2); width: 38px; height: 38px; font-size: 15px; }
+  .prow .who { flex: 1; min-width: 0; }
+  .prow .who b { display: block; font-size: 15px; }
+  .status { font-size: 12.5px; font-weight: 700; }
+  .st-done { color: var(--green); } .st-vote { color: #ffd24d; } .st-wait { color: var(--muted); }
+  .coach { position: fixed; inset: 0; z-index: 45; background: rgba(0,0,0,.86); display: grid; place-items: center; padding: 26px; text-align: center; }
+  .coach h2 { font-size: 28px; font-weight: 900; margin: 0 0 6px; }
+  .coach .rules { display: grid; gap: 10px; margin: 22px 0; text-align: left; }
+  .coach .rule { display: flex; gap: 14px; align-items: center; background: var(--s2); border-radius: 16px; padding: 14px; font-size: 15px; }
+  .coach .rule .g { font-size: 26px; width: 40px; text-align: center; flex: none; }
+  .coach .rule b { display: block; font-size: 16px; }
+  .coach .hand { font-size: 44px; animation: sway 1.6s ease-in-out infinite; }
+  @keyframes sway { 0%,100% { transform: translateX(-30px) rotate(-8deg) } 50% { transform: translateX(30px) rotate(8deg) } }
+  .overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; text-align: center;
+    background: radial-gradient(circle at 50% 35%, #1ed760 0%, #128a3e 45%, #0b2a17 100%); color: #fff; }
+  .overlay h1 { font-size: 56px; margin: 6px 0; }
+  .overlay p { font-size: 19px; margin: 8px 0 24px; }
+  .overlay .btn { background: #fff; color: #000; }
+  .overlay .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
   .pop { animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
-  @keyframes pop { from { transform: scale(.6); opacity: 0 } to { transform: scale(1); opacity: 1 } }
-  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 60; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0 } }
+  .toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #fff; color: #000; font-weight: 700; padding: 11px 18px; border-radius: 12px; font-size: 14px; z-index: 70; max-width: 90vw; text-align: center; }
+  @media (max-height: 700px) { h1 { font-size: 32px; margin-top: 18px } .vbtn .c { width: 56px; height: 56px; font-size: 24px } .actions { margin-top: 10px } .photo .nm h2 { font-size: 23px } .whobar { padding: 8px 10px } .tabs { margin: 8px 0 } }
 </style>
 </head>
 <body>
@@ -140,247 +212,387 @@
 
   <!-- HOME -->
   <section id="home">
-    <div class="brand"><img src="/icon.svg" alt="">Kulinary Decisions</div>
-    <div class="hero">
-      <h1>Swipe together.<br><em>Eat happy.</em></h1>
-      <p>Everyone swipes on the same restaurants. Dinner is decided the moment you all swipe right.</p>
+    <div class="brand"><img src="/icon.svg" alt=""><span>Kulinary Decisions</span></div>
+    <h1>Stop arguing.<br><em>Start eating.</em></h1>
+    <p class="lede">Everyone swipes on the same nearby restaurants. When you all say yes to one, dinner's decided.</p>
+
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><b>One person starts a dinner</b> and picks what's nearby.</div></div>
+      <div class="step"><div class="n">2</div><div><b>They text the invite</b> to everyone eating.</div></div>
+      <div class="step"><div class="n">3</div><div><b>Everyone swipes.</b> Right for yes, left for no. A match pops up when you agree.</div></div>
     </div>
-    <label class="f" for="name">Your name</label>
-    <input id="name" type="text" maxlength="24" placeholder="e.g. Nik" autocomplete="given-name">
-    <button class="btn" id="goHost">Start a dinner</button>
-    <div class="or">or join one</div>
-    <div class="row">
-      <input id="joinCode" type="text" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700;text-align:center">
-      <button class="btn ghost" id="goJoin" style="margin-top:0;width:auto;padding:14px 22px">Join</button>
+
+    <label class="sec" for="name" style="margin-top:6px">First, your name</label>
+    <input id="name" type="text" maxlength="24" placeholder="e.g. Nik" autocomplete="given-name" enterkeyhint="done">
+
+    <div class="panel">
+      <h3>🍽️ Picking the food? <button class="tip" data-tip="host">?</button></h3>
+      <div class="tipbox hidden" data-tipbox="host">You choose the area, craving, and how far you'll drive. You'll then get a link to text the people you're eating with.</div>
+      <p>Start a dinner, then invite people to vote.</p>
+      <button class="btn" id="goHost" style="margin-top:0">Start a dinner</button>
+    </div>
+
+    <div class="panel">
+      <h3>📩 Got invited? <button class="tip" data-tip="join">?</button></h3>
+      <div class="tipbox hidden" data-tipbox="join">If someone texted you a link, just tap it and you'll land right in their dinner. No link? Ask them for the 4-letter code on their screen (top right, next to "Invite").</div>
+      <p>Tap the link they texted you, or type their 4-letter code.</p>
+      <div class="row">
+        <input id="joinCode" class="codebox" type="text" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <button class="btn ghost small" id="goJoin" style="padding:13px 22px">Join</button>
+      </div>
     </div>
     <div id="homeErr" class="err hidden"></div>
   </section>
 
   <!-- SETUP -->
   <section id="setup" class="hidden">
-    <div class="top"><div class="brand"><img src="/icon.svg" alt="">Kulinary Decisions</div><button class="codepill" data-back>Back</button></div>
-    <div id="mockBanner" class="banner hidden">Sample restaurants: no Google key is set up yet.</div>
+    <div class="top"><div class="brand"><img src="/icon.svg" alt=""><span>New dinner</span></div><button class="pill-btn" data-back>Back</button></div>
+    <div id="mockBanner" class="banner hidden">Showing sample restaurants (no Google key set up).</div>
 
-    <label class="f">Where</label>
-    <button class="btn ghost" id="useLoc" style="margin-top:0">📍 Use my location</button>
-    <input id="place" type="text" enterkeyhint="done" autocomplete="postal-code" placeholder="…or a city, neighborhood, or ZIP" style="margin-top:10px">
-    <div id="locHint" class="hint"></div>
+    <div class="sec">Where are you starting from?</div>
+    <button class="locbtn" id="useLoc"><div class="ic">📍</div><div><b id="locTitle">Use my location</b><small id="locSub">Most accurate for drive times</small></div></button>
+    <div id="locErr" class="err hidden"></div>
+    <div class="or">or</div>
+    <input id="place" type="text" placeholder="Type a ZIP code or city" enterkeyhint="done" autocomplete="off">
 
-    <label class="f">Craving</label>
+    <div class="sec">Who's eating? <button class="tip" data-tip="who">?</button></div>
+    <div class="tipbox hidden" data-tipbox="who">Add the people you're eating with. You'll see who has voted and who hasn't, and can send a reminder to anyone who's slow. Optional: anyone with the link can still join.</div>
+    <div class="row">
+      <input id="whoIn" type="text" maxlength="24" placeholder="Add a name, e.g. Christina" enterkeyhint="done">
+      <button class="btn dark small" id="whoAdd" style="padding:13px 18px">Add</button>
+    </div>
+    <div class="chips" id="whoChips" style="margin-top:10px"></div>
+
+    <div class="sec">Craving</div>
     <div class="chips" id="cuisines"></div>
 
-    <label class="f">What kind of list</label>
-    <div class="seg" id="mode">
-      <button data-v="popular" class="on">Crowd favorites</button>
-      <button data-v="top">Top rated</button>
-      <button data-v="new">New &amp; buzzy</button>
+    <div class="sec">How far will you drive? <button class="tip" data-tip="drive">?</button></div>
+    <div class="tipbox hidden" data-tipbox="drive">Drive times are estimates from distance, padded for Bay Area traffic. Rush hour can run longer.</div>
+    <div class="seg" id="drive" style="--n:4">
+      <button data-v="corner">Around the corner<small>~5 min</small></button>
+      <button data-v="10">Close by<small>≤10 min</small></button>
+      <button data-v="15" class="on">Short drive<small>≤15 min</small></button>
+      <button data-v="20">Worth it<small>20+ min</small></button>
     </div>
-    <div class="hint" id="modeHint">Popular spots ranked by rating and review volume.</div>
 
-    <label class="f">Within <span id="radiusVal">5</span> miles</label>
-    <input type="range" id="radius" min="1" max="20" value="5">
+    <div class="sec">Show me first <button class="tip" data-tip="sort">?</button></div>
+    <div class="tipbox hidden" data-tipbox="sort"><b>Highest rated:</b> Google stars, weighted so a 4.9 from 8 reviews doesn't beat a 4.7 from 2,000.<br><b>Closest:</b> shortest drive first.<br><b>New &amp; buzzy:</b> great ratings but few reviews yet, which usually means newer or under-the-radar spots. Google doesn't share opening dates, so this is a best guess.</div>
+    <div class="seg" id="sort">
+      <button data-v="rating" class="on">⭐ Highest rated</button>
+      <button data-v="distance">📍 Closest</button>
+      <button data-v="buzzy">🔥 New &amp; buzzy</button>
+    </div>
 
-    <label class="f">Max price</label>
-    <div class="seg" id="price">
+    <div class="sec">Max price</div>
+    <div class="seg" id="price" style="--n:4">
       <button data-v="1">$</button><button data-v="2">$$</button><button data-v="3">$$$</button><button data-v="4" class="on">Any</button>
     </div>
 
-    <label class="toggle">Open right now <input type="checkbox" id="openNow" checked></label>
+    <label class="toggle">Open right now <span class="switch"><input type="checkbox" id="openNow" checked><span></span></span></label>
 
     <div id="passWrap" class="hidden">
-      <label class="f" for="pass">Family passcode</label>
-      <input id="pass" type="password" placeholder="Ask Nik">
+      <div class="sec">Family passcode <button class="tip" data-tip="pass">?</button></div>
+      <div class="tipbox hidden" data-tipbox="pass">A shared word that keeps strangers from running up the restaurant search. If you joined from someone's invite link, it's already filled in.</div>
+      <input id="pass" type="text" placeholder="Ask Nik for the passcode" autocomplete="off" autocapitalize="none">
     </div>
 
-    <button class="btn" id="create">Find restaurants</button>
+    <button class="btn" id="create" style="margin-top:22px">Find restaurants</button>
     <div id="setupErr" class="err hidden"></div>
   </section>
 
   <!-- SESSION -->
-  <section id="session" class="hidden" style="flex:1;display:flex;flex-direction:column">
+  <section id="session" class="hidden" style="display:flex;flex-direction:column">
     <div class="top">
-      <div class="brand"><img src="/icon.svg" alt="">Kulinary Decisions</div>
-      <button class="codepill" id="share">Invite · <span id="codeTxt"></span></button>
+      <div class="brand"><img src="/icon.svg" alt=""><span>Kulinary</span></div>
+      <button class="pill-btn" id="share">Invite · <span id="codeTxt"></span></button>
     </div>
-    <div class="people" id="people"></div>
+    <button class="whobar" id="whoBar"><div class="avs" id="avs"></div><div class="whotxt" id="whoTxt"></div><div class="go">See all ›</div></button>
     <div class="tabs">
-      <button id="tabSwipe" class="on">Swipe</button>
-      <button id="tabRes">Matches<span class="count hidden" id="mCount"></span></button>
+      <button data-tab="swipe" class="on">Swipe</button>
+      <button data-tab="votes">My votes</button>
+      <button data-tab="res">Matches<span class="count hidden" id="mCount"></span></button>
     </div>
 
-    <div id="swipeView" style="flex:1;display:flex;flex-direction:column">
+    <div id="swipeView">
+      <div class="voteline" id="voteline"></div>
       <div class="deck" id="deck"></div>
       <div class="actions" id="actions">
-        <button class="round no" id="btnNo" aria-label="Nope">✕</button>
-        <button class="round yes" id="btnYes" aria-label="Yes">♥</button>
+        <button class="vbtn no" id="btnNo"><div class="c">✕</div>No</button>
+        <button class="vbtn undo" id="btnUndo" disabled><div class="c">↩</div>Undo</button>
+        <button class="vbtn yes" id="btnYes"><div class="c">♥</div>Yes</button>
       </div>
-      <div class="progress" id="progress"></div>
     </div>
-
-    <div id="resView" class="hidden"><div id="resList"></div><button class="btn ghost" id="newDinner" style="margin-top:8px">Start a new dinner</button></div>
+    <div id="votesView" class="hidden"></div>
+    <div id="resView" class="hidden"></div>
   </section>
 </div>
 
+<div id="sheet" class="scrim hidden"></div>
+<div id="coach" class="coach hidden"></div>
 <div id="overlay" class="overlay hidden"></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const CUISINES = [
   ["anything","🍽️ Anything"],["mexican","🌮 Mexican"],["indian","🍛 Indian"],["italian","🍝 Italian"],
   ["pizza","🍕 Pizza"],["japanese","🍱 Japanese"],["sushi","🍣 Sushi"],["chinese","🥡 Chinese"],
   ["thai","🌶️ Thai"],["vietnamese","🍜 Vietnamese"],["korean","🥘 Korean"],["mediterranean","🥙 Mediterranean"],
-  ["american","🍽️ American"],["burgers","🍔 Burgers"],["bbq","🍖 BBQ"],["seafood","🦐 Seafood"],
+  ["american","🇺🇸 American"],["burgers","🍔 Burgers"],["bbq","🍖 BBQ"],["seafood","🦐 Seafood"],
   ["steak","🥩 Steak"],["vegetarian","🥗 Vegetarian"],
 ];
 const EMOJI = { pizza:"🍕", sushi:"🍣", mexican:"🌮", taco:"🌮", indian:"🍛", thai:"🌶️", burger:"🍔", hamburger:"🍔",
-  vietnamese:"🍜", ramen:"🍜", noodle:"🍜", korean:"🥘", chinese:"🥡", italian:"🍝", barbecue:"🍖", bbq:"🍖",
-  seafood:"🦐", steak:"🥩", mediterranean:"🥙", vegetarian:"🥗", japanese:"🍱", cafe:"☕", bakery:"🥐" };
+  vietnamese:"🍜", pho:"🍜", ramen:"🍜", noodle:"🍜", korean:"🥘", chinese:"🥡", italian:"🍝", pasta:"🍝", barbecue:"🍖", bbq:"🍖",
+  seafood:"🦐", steak:"🥩", mediterranean:"🥙", hummus:"🥙", vegetarian:"🥗", japanese:"🍱", cafe:"☕", bakery:"🥐" };
 const emojiFor = (p) => { const t = (p.type + " " + p.name).toLowerCase(); for (const k in EMOJI) if (t.includes(k)) return EMOJI[k]; return "🍽️"; };
+const COLORS = ["#1ed760","#ff385c","#509bf5","#ffc864","#af2896","#f573a0","#4b917d","#e8115b","#2d46b9","#ff7a59"];
+const colorFor = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
 
 let me = store.get("kv_member");
 if (!me) { me = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4); store.set("kv_member", me); }
 let config = { mock: false, needsPasscode: false };
-let state = null, code = null, pollTimer = null, seenMatches = new Set(), pending = new Set();
-const filters = { cuisine: "anything", mode: "popular", radiusMi: 5, maxPrice: 4, openNow: true, lat: null, lng: null, place: "" };
+let state = null, code = null, pollTimer = null, seenMatches = new Set();
+let pendingVotes = {};   // placeId -> "1"/"0", optimistic until the server echoes it
+let requeue = [];        // ids brought back by Undo
+let undoStack = [];      // ids in the order I voted (for Undo)
+let tab = "swipe";
+const filters = { cuisine: "anything", sort: "rating", drive: "15", maxPrice: 4, openNow: true, lat: null, lng: null, place: "" };
+const invitees = [];
 
 // ---------- api ----------
 async function api(path, body) {
-  const r = await fetch("/api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
-  const j = await r.json().catch(() => ({ error: "Network error" }));
+  let r;
+  try { r = await fetch("/api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}); }
+  catch { throw new Error("Can't reach the app. Check your internet connection and try again."); }
+  const j = await r.json().catch(() => ({ error: "Something went wrong on our end. Try again in a moment." }));
   if (!r.ok) throw new Error(j.error || "Something went wrong");
   return j;
 }
 
-// ---------- screens ----------
-function show(id) { for (const s of ["home","setup","session"]) $("#" + s).classList.toggle("hidden", s !== id); }
-function err(el, msg) { el.textContent = msg; el.classList.toggle("hidden", !msg); }
-function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2200); }
+// ---------- helpers ----------
+function show(id) { for (const s of ["home","setup","session"]) $("#" + s).classList.toggle("hidden", s !== id); window.scrollTo(0, 0); }
+function err(el, msg) { el.innerHTML = msg || ""; el.classList.toggle("hidden", !msg); }
+function toast(msg) { $$(".toast").forEach((t) => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2600); }
 function needName() {
   const n = $("#name").value.trim();
-  if (!n) { err($("#homeErr"), "Add your name so everyone knows who swiped."); $("#name").focus(); return null; }
-  store.set("kv_name", n); return n;
+  if (!n) { err($("#homeErr"), "Type your name at the top first, so everyone knows who's voting."); $("#name").focus(); return null; }
+  err($("#homeErr"), ""); store.set("kv_name", n); return n;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".tip"); if (!t) return;
+  const box = document.querySelector(`[data-tipbox="${t.dataset.tip}"]`);
+  const open = box.classList.toggle("hidden") === false; t.classList.toggle("on", open);
+});
+function seg(id, key, cb) {
+  $(id).onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
+    $(id).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    filters[key] = b.dataset.v; cb && cb(); };
+}
+function inviteLink(slot) {
+  const u = new URL(location.origin + "/");
+  u.searchParams.set("join", code);
+  if (slot) u.searchParams.set("as", slot);
+  const pc = store.get("kv_pass"); if (pc) u.searchParams.set("pc", pc);
+  return u.toString();
+}
+async function shareText(text, url) {
+  try { if (navigator.share) { await navigator.share({ text, url }); return true; } } catch (e) { if (e.name === "AbortError") return false; }
+  try { await navigator.clipboard.writeText(text + " " + url); toast("Copied! Paste it into a text."); return true; } catch {}
+  openSheet(`<h2>Send this</h2><p class="sub">Copy and paste into a text:</p><div class="tipbox" style="user-select:text;-webkit-user-select:text">${esc(text)} ${esc(url)}</div>`);
+  return false;
 }
 
+// ---------- home ----------
 $("#name").value = store.get("kv_name") || "";
-$("#goHost").onclick = () => { if (needName()) { show("setup"); } };
+$("#goHost").onclick = () => { if (needName()) show("setup"); };
 $("#goJoin").onclick = async () => {
   const n = needName(); if (!n) return;
   const c = $("#joinCode").value.trim().toUpperCase();
-  try { const s = await api("join", { code: c, member: me, name: n }); enterSession(s); }
-  catch (e) { err($("#homeErr"), e.message); }
+  if (c.length !== 4) return err($("#homeErr"), "Dinner codes are 4 letters. Ask the person who started the dinner.");
+  try { enterSession(await api("join", { code: c, member: me, name: n })); } catch (e) { err($("#homeErr"), e.message); }
 };
-document.querySelectorAll("[data-back]").forEach((b) => b.onclick = () => show("home"));
+$("#joinCode").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#goJoin").click(); });
+$$("[data-back]").forEach((b) => b.onclick = () => show("home"));
 
 // ---------- setup ----------
 $("#cuisines").innerHTML = CUISINES.map(([v, l]) => `<button class="chip${v === "anything" ? " on" : ""}" data-v="${v}">${l}</button>`).join("");
 $("#cuisines").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return;
-  document.querySelectorAll("#cuisines .chip").forEach((c) => c.classList.toggle("on", c === b)); filters.cuisine = b.dataset.v; };
-const MODE_HINT = { popular: "Popular spots ranked by rating and review volume.", top: "Only places rated 4.3★ or higher.",
-  new: "Google doesn't publish opening dates, so this favors highly rated places that don't have many reviews yet." };
-function seg(id, key, onChange) {
-  $(id).onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
-    $(id).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
-    filters[key] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; onChange && onChange(); };
-}
-seg("#mode", "mode", () => $("#modeHint").textContent = MODE_HINT[filters.mode]);
-seg("#price", "maxPrice");
-$("#radius").oninput = (e) => { filters.radiusMi = +e.target.value; $("#radiusVal").textContent = e.target.value; };
+  $$("#cuisines .chip").forEach((c) => c.classList.toggle("on", c === b)); filters.cuisine = b.dataset.v; };
+seg("#sort", "sort"); seg("#drive", "drive"); seg("#price", "maxPrice");
 $("#openNow").onchange = (e) => filters.openNow = e.target.checked;
-$("#place").oninput = (e) => { filters.place = e.target.value; if (e.target.value) { filters.lat = filters.lng = null; $("#locHint").textContent = ""; $("#useLoc").textContent = "📍 Use my location"; } };
-$("#useLoc").onclick = () => {
-  if (!navigator.geolocation) return $("#locHint").textContent = "Location isn't available here. Type a city or ZIP.";
-  $("#locHint").textContent = "Finding you…";
-  navigator.geolocation.getCurrentPosition(
-    (p) => { filters.lat = p.coords.latitude; filters.lng = p.coords.longitude; filters.place = ""; $("#place").value = "";
-      $("#useLoc").textContent = "📍 Using your location ✓"; $("#locHint").textContent = ""; },
-    () => { $("#locHint").textContent = "Couldn't get your location. Type a city or ZIP instead."; },
-    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+
+function renderWho() {
+  $("#whoChips").innerHTML = invitees.map((n, i) => `<button class="chip on" data-i="${i}">${esc(n)}<span class="x">✕</span></button>`).join("");
+}
+function addWho() {
+  const n = $("#whoIn").value.trim(); if (!n) return;
+  if (!invitees.some((x) => x.toLowerCase() === n.toLowerCase()) && invitees.length < 10) invitees.push(n);
+  $("#whoIn").value = ""; renderWho();
+}
+$("#whoAdd").onclick = addWho;
+$("#whoIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addWho(); } });
+$("#whoChips").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; invitees.splice(+b.dataset.i, 1); renderWho(); };
+
+function setLoc(stateName, title, sub) {
+  $("#useLoc").classList.toggle("good", stateName === "good");
+  $("#locTitle").textContent = title; $("#locSub").textContent = sub;
+}
+$("#place").oninput = (e) => {
+  filters.place = e.target.value;
+  if (e.target.value.trim() && filters.lat != null) { filters.lat = filters.lng = null; setLoc("", "Use my location", "Most accurate for drive times"); }
 };
+const BLOCKED = `Location is blocked for this site.<br><b>To fix in Chrome:</b> tap the icon left of the web address › <b>Permissions</b> › <b>Location</b> › <b>Allow</b>, then tap “Use my location” again.<br>Or just type your ZIP below.`;
+function getPos(high, timeout) {
+  return new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: high, timeout, maximumAge: 10 * 60 * 1000 }));
+}
+$("#useLoc").onclick = async () => {
+  err($("#locErr"), "");
+  if (!window.isSecureContext || !navigator.geolocation) return err($("#locErr"), "This browser can't share your location. Type your ZIP below instead.");
+  try { const p = await navigator.permissions?.query({ name: "geolocation" }); if (p?.state === "denied") return err($("#locErr"), BLOCKED); } catch {}
+  setLoc("", "Finding you…", "If your phone asks, tap Allow");
+  let pos;
+  try { pos = await getPos(false, 9000); }
+  catch (e1) {
+    if (e1.code === 1) { setLoc("", "Use my location", "Most accurate for drive times"); return err($("#locErr"), BLOCKED); }
+    try { pos = await getPos(true, 15000); }
+    catch (e2) {
+      setLoc("", "Use my location", "Tap to try again");
+      return err($("#locErr"), e2.code === 1 ? BLOCKED : "Couldn't pin down your location. Make sure <b>Location</b> is turned on in your phone's quick settings (swipe down from the top), then try again. Or type your ZIP below.");
+    }
+  }
+  filters.lat = pos.coords.latitude; filters.lng = pos.coords.longitude; filters.place = ""; $("#place").value = "";
+  const acc = Math.round(pos.coords.accuracy || 0);
+  setLoc("good", "Using your location ✓", acc && acc < 2000 ? `Accurate to about ${acc < 100 ? acc + " m" : (acc / 1609).toFixed(1) + " mi"}` : "Got it");
+};
+
 $("#create").onclick = async () => {
   err($("#setupErr"), "");
-  if (filters.lat == null && !filters.place.trim()) return err($("#setupErr"), "Tap “Use my location” or type a city or ZIP.");
+  if (filters.lat == null && !filters.place.trim()) { err($("#setupErr"), "Tap “Use my location” or type a ZIP code at the top."); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (config.needsPasscode && !$("#pass").value.trim()) { err($("#setupErr"), "Add the family passcode first (ask whoever sent you the app)."); return; }
   const btn = $("#create"); btn.disabled = true; btn.textContent = "Finding restaurants…";
   try {
-    const s = await api("session", { member: me, name: store.get("kv_name"), passcode: $("#pass").value, filters });
-    if (config.needsPasscode) store.set("kv_pass", $("#pass").value);
-    enterSession(s);
+    const s = await api("session", { member: me, name: store.get("kv_name"), passcode: $("#pass").value.trim(), filters, invite: invitees });
+    if (config.needsPasscode) store.set("kv_pass", $("#pass").value.trim());
+    invitees.length = 0; renderWho();
+    enterSession(s, true);
   } catch (e) { err($("#setupErr"), e.message); }
   finally { btn.disabled = false; btn.textContent = "Find restaurants"; }
 };
 
 // ---------- session ----------
-function enterSession(s) {
-  code = s.code; state = s; seenMatches = new Set(s.matches); pending.clear();
-  history.replaceState(null, "", "?join=" + code);
+function enterSession(s, fresh) {
+  code = s.code; state = s; seenMatches = new Set(s.matches); pendingVotes = {}; requeue = []; undoStack = [];
+  window.history.replaceState(null, "", "/?join=" + code);
   $("#codeTxt").textContent = code;
   show("session"); setTab("swipe"); render();
   clearInterval(pollTimer); pollTimer = setInterval(poll, 2500);
+  if (fresh) openInviteSheet(true);
+  else if (!store.get("kv_coach")) showCoach();
 }
 async function poll() {
   if (!code || document.hidden) return;
-  try { apply(await api(`session?code=${code}&member=${me}`)); } catch (e) { if (/expired|not found/i.test(e.message)) { clearInterval(pollTimer); toast(e.message); } }
+  try { apply(await api(`session?code=${code}&member=${me}`)); }
+  catch (e) { if (/expired/i.test(e.message)) { clearInterval(pollTimer); toast(e.message); } }
 }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
 function apply(s) {
   state = s;
-  // keep optimistic local swipes until the server echoes them
-  for (const id of [...pending]) if (s.mySwipes[id] != null) pending.delete(id);
+  for (const id of Object.keys(pendingVotes)) if (s.mySwipes[id] === pendingVotes[id]) delete pendingVotes[id];
   const fresh = s.matches.filter((id) => !seenMatches.has(id));
   fresh.forEach((id) => seenMatches.add(id));
   render(true);
-  if (fresh.length) celebrate(s.places.find((p) => p.id === fresh[0]));
+  if (fresh.length) celebrate(placeById(fresh[0]));
 }
-const swiped = (id) => state.mySwipes[id] != null || pending.has(id);
 const placeById = (id) => state.places.find((p) => p.id === id);
+const myVote = (id) => pendingVotes[id] ?? state.mySwipes[id] ?? null;
 const photo = (p) => p.photo ? `/api/photo?name=${encodeURIComponent(p.photo)}` : null;
 const price = (n) => n ? "$".repeat(n) : "";
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const mins = (p) => p.mins != null ? `🚗 ~${p.mins} min` : p.distance != null ? `📍 ${p.distance} mi` : "";
+function remaining() {
+  const rest = state.places.filter((p) => myVote(p.id) == null && !requeue.includes(p.id));
+  return [...requeue.map(placeById).filter(Boolean), ...rest];
+}
 
 function render(fromPoll) {
-  const others = state.people.length - 1;
-  $("#people").innerHTML = state.people.map((p) =>
-    `<span class="person">${esc(p.name)}${p.id === me ? " (you)" : ""} · <b>${p.done ? "done" : p.swiped + "/" + state.total}</b></span>`).join("")
-    + (others < 1 ? `<span class="person" style="border-style:dashed">Waiting for someone to join…</span>` : "");
+  renderWhoBar();
   $("#mCount").textContent = state.matches.length;
   $("#mCount").classList.toggle("hidden", !state.matches.length);
-  if (!fromPoll || !$("#deck").querySelector(".card.front")) renderDeck();
+  const front = $("#deck .card.front");
+  if (!fromPoll || !front || front.dataset.gone) renderDeck();
+  else renderVoteline();
+  if (tab === "votes" && !fromPoll) renderVotes();
   renderResults();
+  if (!$("#sheet").classList.contains("hidden") && $("#sheet").dataset.kind === "who") renderWhoSheet();
+}
+
+function statusOf(p) {
+  if (!p.joined) return ["Hasn't opened the invite", "st-wait"];
+  if (p.done) return ["Done voting ✓", "st-done"];
+  if (p.swiped) return [`Voting… ${p.swiped} of ${state.total}`, "st-vote"];
+  return ["Joined, hasn't voted yet", "st-wait"];
+}
+function avatar(p) {
+  const dot = p.done ? "var(--green)" : p.joined ? "#ffd24d" : "#666";
+  return `<div class="av ${p.joined ? "" : "pending"}" style="background:${colorFor(p.name)}">${esc((p.name || "?")[0].toUpperCase())}<span class="dot" style="background:${dot}"></span></div>`;
+}
+function renderWhoBar() {
+  const ps = state.people;
+  $("#avs").innerHTML = ps.slice(0, 5).map(avatar).join("");
+  const done = ps.filter((p) => p.done).length, waiting = ps.filter((p) => !p.done && p.id !== me);
+  let line;
+  if (ps.length < 2) line = "Just you so far. Tap to invite people.";
+  else if (!waiting.length) line = "Everyone's done voting!";
+  else line = "Waiting on " + waiting.slice(0, 2).map((p) => p.name).join(", ") + (waiting.length > 2 ? ` +${waiting.length - 2}` : "");
+  $("#whoTxt").innerHTML = `<b>${done} of ${ps.length} done voting</b><span>${esc(line)}</span>`;
+}
+
+function renderVoteline() {
+  const left = remaining().length, done = state.total - left;
+  $("#voteline").innerHTML = left
+    ? `Your vote counts! <b>${Math.min(done + 1, state.total)} of ${state.total}</b><a href="#" id="howTo">How to vote</a>`
+    : "";
+  const h = $("#howTo"); if (h) h.onclick = (e) => { e.preventDefault(); showCoach(); };
+  $("#btnUndo").disabled = !undoStack.length;
 }
 
 function renderDeck() {
-  const left = state.places.filter((p) => !swiped(p.id));
-  const deck = $("#deck");
-  $("#progress").textContent = left.length ? `${state.total - left.length + 1} of ${state.total}` : "";
-  $("#actions").classList.toggle("hidden", !left.length);
+  renderVoteline();
+  const left = remaining(), deck = $("#deck");
+  $("#actions").classList.toggle("hidden", !left.length && !undoStack.length);
+  $("#btnNo").classList.toggle("hidden", !left.length); $("#btnYes").classList.toggle("hidden", !left.length);
   if (!left.length) {
-    const waiting = state.people.filter((p) => !p.done && p.id !== me).map((p) => p.name);
-    deck.innerHTML = `<div class="empty"><h2>${state.matches.length ? "You've got matches! 🎉" : "That's the whole list"}</h2>
-      ${waiting.length ? `Waiting on ${esc(waiting.join(", "))} to finish swiping.` : state.people.length < 2 ? "Invite someone with the button up top." : state.matches.length ? "" : "No place got everyone's vote. Check “Matches” for the closest calls."}
-      <button class="btn" style="margin-top:22px" onclick="setTab('res')">See matches</button></div>`;
+    const waiting = state.people.filter((p) => !p.done && p.id !== me);
+    deck.innerHTML = `<div class="empty"><div style="font-size:46px">${state.matches.length ? "🎉" : "✅"}</div>
+      <h2>${state.matches.length ? "You've got a match!" : "Your votes are in"}</h2>
+      ${waiting.length ? `Waiting on <b style="color:#fff">${esc(waiting.map((p) => p.name).join(", "))}</b>.` : state.people.length < 2 ? "Invite someone so there's someone to match with." : state.matches.length ? "" : "No place got a yes from everyone. Check Matches for the closest calls."}
+      <button class="btn" style="margin-top:18px" onclick="setTab('res')">See matches</button>
+      ${waiting.length || state.people.length < 2 ? `<button class="btn ghost" style="margin-top:8px" onclick="openWhoSheet()">${state.people.length < 2 ? "Invite people" : "Nudge them"}</button>` : ""}
+      <button class="btn dark" style="margin-top:8px" onclick="setTab('votes')">Change my votes</button></div>`;
     return;
   }
   deck.innerHTML = left.slice(0, 2).reverse().map((p, i, arr) => cardHTML(p, i === arr.length - 1)).join("");
-  left.slice(2, 4).forEach((p) => { const u = photo(p); if (u) new Image().src = u; }); // preload upcoming photos
-  const front = deck.querySelector(".card.front");
-  if (front) drag(front);
+  left.slice(2, 4).forEach((p) => { const u = photo(p); if (u) new Image().src = u; });
+  const front = deck.querySelector(".card.front"); if (front) drag(front);
 }
 
 function cardHTML(p, front) {
   const img = photo(p);
   return `<div class="card ${front ? "front" : "back"}" data-id="${esc(p.id)}">
-    <div class="stamp yes">YUM</div><div class="stamp no">NOPE</div>
+    <div class="stamp yes">YES</div><div class="stamp no">NOPE</div>
     <div class="photo" ${img ? `style="background-image:url('${img}')"` : ""}>
       ${img ? "" : `<div class="ph">${emojiFor(p)}</div>`}
       <div class="nm"><h2>${esc(p.name)}</h2><div>${esc(p.type)}${p.price ? " · " + price(p.price) : ""}</div></div>
     </div>
     <div class="meta">
-      ${p.rating ? `<span>⭐ <b>${p.rating}</b> (${p.reviews.toLocaleString()})</span>` : ""}
-      ${p.distance != null ? `<span>📍 ${p.distance} mi</span>` : ""}
-      ${p.openNow === true ? `<span class="open">Open now</span>` : p.openNow === false ? `<span class="closed">Closed now</span>` : ""}
-      ${p.mapsUrl ? `<a href="${esc(p.mapsUrl)}" target="_blank" rel="noopener">Menu, photos &amp; reviews ↗</a>` : ""}
+      ${p.rating ? `<span class="tag">★ ${p.rating} <span style="color:var(--muted);font-weight:500">(${p.reviews.toLocaleString()})</span></span>` : ""}
+      ${mins(p) ? `<span class="tag">${mins(p)}</span>` : ""}
+      ${p.openNow === true ? `<span class="tag open">Open</span>` : p.openNow === false ? `<span class="tag closed">Closed</span>` : ""}
+      ${p.mapsUrl ? `<a href="${esc(p.mapsUrl)}" target="_blank" rel="noopener">Menu ↗</a>` : ""}
     </div></div>`;
 }
 
@@ -390,18 +602,22 @@ function drag(card) {
   card.addEventListener("pointerdown", (e) => { if (e.target.closest("a")) return; down = true; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); dx = dy = 0; card.setPointerCapture(e.pointerId); card.style.transition = "none"; });
   card.addEventListener("pointermove", (e) => {
     if (!down) return; dx = e.clientX - x0; dy = e.clientY - y0;
-    card.style.transform = `translate(${dx}px, ${dy * 0.4}px) rotate(${dx / 18}deg)`;
+    card.style.transform = `translate(${dx}px, ${dy * 0.35}px) rotate(${dx / 18}deg)`;
     yes.style.opacity = Math.max(0, Math.min(1, dx / 80)); no.style.opacity = Math.max(0, Math.min(1, -dx / 80));
   });
   const end = () => {
     if (!down) return; down = false;
-    const v = Math.abs(dx) / Math.max(1, performance.now() - t0); // px per ms
+    const v = Math.abs(dx) / Math.max(1, performance.now() - t0);
     if (Math.abs(dx) > card.offsetWidth * 0.28 || (Math.abs(dx) > 40 && v > 0.6)) return fling(card, dx > 0);
     card.style.transition = "transform .25s"; card.style.transform = ""; yes.style.opacity = no.style.opacity = 0; dx = dy = 0;
   };
   card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
 }
 
+function vote(id, like) {
+  pendingVotes[id] = like ? "1" : "0";
+  return api("swipe", { code, member: me, placeId: id, like }).then(apply).catch((e) => { delete pendingVotes[id]; toast(e.message); render(); });
+}
 function fling(card, like) {
   if (!card || card.dataset.gone) return; card.dataset.gone = 1;
   const id = card.dataset.id;
@@ -409,70 +625,165 @@ function fling(card, like) {
   card.style.transition = "transform .35s ease-in, opacity .35s";
   card.style.transform = `translate(${like ? 600 : -600}px, 40px) rotate(${like ? 30 : -30}deg)`;
   card.style.opacity = 0;
-  pending.add(id);
+  requeue = requeue.filter((x) => x !== id); undoStack.push(id);
   if (navigator.vibrate) try { navigator.vibrate(like ? 15 : 8); } catch {}
-  setTimeout(renderDeck, 260);
-  api("swipe", { code, member: me, placeId: id, like }).then(apply).catch((e) => { pending.delete(id); toast(e.message); renderDeck(); });
+  setTimeout(renderDeck, 250);
+  vote(id, like);
 }
 $("#btnYes").onclick = () => fling($("#deck .card.front"), true);
 $("#btnNo").onclick = () => fling($("#deck .card.front"), false);
+$("#btnUndo").onclick = () => {
+  const id = undoStack.pop(); if (!id) return;
+  requeue = [id, ...requeue.filter((x) => x !== id)];
+  renderDeck(); toast("Brought it back. Swipe it again.");
+};
+
+function itemHTML(p, extra, cls = "") {
+  const img = photo(p);
+  return `<div class="item ${cls}"><div class="thumb" ${img ? `style="background-image:url('${img}')"` : ""}>${img ? "" : emojiFor(p)}</div>
+    <div class="info"><b>${esc(p.name)}</b><span>${p.rating ? "★ " + p.rating + " · " : ""}${price(p.price)}${p.mins != null ? " · ~" + p.mins + " min" : ""}${p.likes ? " · " + p.likes + " of " + state.people.filter((x) => x.joined).length + " said yes" : ""}</span></div>${extra}</div>`;
+}
+function renderVotes() {
+  const voted = state.places.filter((p) => myVote(p.id) != null), todo = state.places.length - voted.length;
+  $("#votesView").innerHTML = `<div class="sub" style="margin:0 0 10px">Changed your mind? Tap Yes or No to switch. It saves right away.</div>` +
+    (voted.length ? voted.map((p) => { const v = myVote(p.id);
+      return itemHTML(p, `<div class="yn" data-id="${esc(p.id)}"><button class="n ${v === "0" ? "on" : ""}">No</button><button class="y ${v === "1" ? "on" : ""}">Yes</button></div>`); }).join("")
+      : `<div class="empty">You haven't voted on anything yet.<button class="btn" style="margin-top:16px" onclick="setTab('swipe')">Start swiping</button></div>`) +
+    (voted.length && todo ? `<button class="btn dark" onclick="setTab('swipe')">${todo} left to swipe</button>` : "");
+}
+$("#votesView").onclick = (e) => {
+  const b = e.target.closest(".yn button"); if (!b) return;
+  const id = b.parentElement.dataset.id, like = b.classList.contains("y");
+  if (myVote(id) === (like ? "1" : "0")) return;
+  vote(id, like); renderVotes(); toast(like ? "Changed to Yes" : "Changed to No");
+};
 
 function renderResults() {
-  const n = state.people.length;
+  const joined = state.people.filter((p) => p.joined).length, pending = state.people.filter((p) => !p.done).length;
   const matches = state.matches.map(placeById);
-  const close = state.tally.filter((t) => t.likes > 0 && !state.matches.includes(t.id))
-    .sort((a, b) => b.likes - a.likes).slice(0, 8).map((t) => ({ ...placeById(t.id), likes: t.likes }));
-  const row = (p, m) => {
-    const img = photo(p);
-    return `<div class="res ${m ? "match" : ""}"><div class="thumb" ${img ? `style="background-image:url('${img}')"` : ""}>${img ? "" : emojiFor(p)}</div>
-      <div class="info"><b>${esc(p.name)}</b><span>${p.rating ? "⭐ " + p.rating + " · " : ""}${price(p.price)}${p.distance != null ? " · " + p.distance + " mi" : ""}${p.likes ? " · " + p.likes + "/" + n + " liked" : ""}</span></div>
-      ${p.mapsUrl ? `<a class="go" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener">Go ↗</a>` : ""}</div>`;
-  };
-  $("#resList").innerHTML =
-    `<div class="sect">Everyone said yes</div>` +
-    (matches.length ? matches.map((p) => row(p, true)).join("") : `<div class="hint" style="margin-bottom:8px">${n < 2 ? "Matches appear once a second person joins and swipes." : "No unanimous yes yet. Keep swiping."}</div>`) +
-    (close.length ? `<div class="sect">Closest calls</div>` + close.map((p) => row(p, false)).join("") : "");
+  const close = state.tally.filter((t) => t.likes > 0 && !state.matches.includes(t.id)).sort((a, b) => b.likes - a.likes).slice(0, 8)
+    .map((t) => ({ ...placeById(t.id), likes: t.likes }));
+  const go = (p) => p.mapsUrl ? `<a class="go" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener">Go ↗</a>` : "";
+  $("#resView").innerHTML = `<div class="listh">Everyone said yes</div>` +
+    (matches.length ? matches.map((p) => itemHTML(p, go(p), "match")).join("") + (pending ? `<div class="sub" style="margin:-2px 0 8px">Still waiting on some votes, so this could change.</div>` : "")
+      : `<div class="sub" style="margin-bottom:8px">${state.people.some((p) => !p.joined) ? "Waiting for " + esc(state.people.filter((p) => !p.joined).map((p) => p.name).join(", ")) + " to open the invite before calling a match. Closest calls below show where things stand." : joined < 2 ? "Matches show up once someone else joins and votes." : "No unanimous yes yet. Keep swiping!"}</div>`) +
+    (close.length ? `<div class="listh">Closest calls</div>` + close.map((p) => itemHTML(p, go(p))).join("") : "") +
+    `<button class="btn ghost" id="newDinner" style="margin-top:14px">Start a new dinner</button>`;
+  $("#newDinner").onclick = () => { clearInterval(pollTimer); code = null; window.history.replaceState(null, "", "/"); show(store.get("kv_name") ? "setup" : "home"); };
 }
 
 function setTab(t) {
-  $("#tabSwipe").classList.toggle("on", t === "swipe"); $("#tabRes").classList.toggle("on", t === "res");
-  $("#swipeView").classList.toggle("hidden", t !== "swipe"); $("#resView").classList.toggle("hidden", t !== "res");
+  tab = t;
+  $$(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
+  $("#swipeView").classList.toggle("hidden", t !== "swipe"); $("#votesView").classList.toggle("hidden", t !== "votes"); $("#resView").classList.toggle("hidden", t !== "res");
+  if (t === "votes") renderVotes();
+  if (t === "swipe") renderDeck();
 }
-$("#tabSwipe").onclick = () => setTab("swipe");
-$("#tabRes").onclick = () => setTab("res");
+$$(".tabs button").forEach((b) => b.onclick = () => setTab(b.dataset.tab));
 
+// ---------- sheets ----------
+function openSheet(html, kind = "") {
+  const s = $("#sheet"); s.dataset.kind = kind;
+  s.innerHTML = `<div class="sheet"><div class="grab"></div>${html}<button class="btn dark" id="sheetClose" style="margin-top:16px">Done</button></div>`;
+  s.classList.remove("hidden"); $("#sheetClose").onclick = closeSheet;
+}
+function closeSheet() { $("#sheet").classList.add("hidden"); $("#sheet").dataset.kind = ""; }
+$("#sheet").onclick = (e) => { if (e.target.id === "sheet") closeSheet(); };
+
+function whoRows() {
+  return state.people.map((p) => {
+    const [txt, cls] = statusOf(p), mine = p.id === me;
+    const act = mine ? `<span class="status st-wait">You</span>` : !p.done ? `<button class="btn small ${p.joined ? "dark" : ""}" data-nudge="${esc(p.slot || "")}" data-name="${esc(p.name)}" data-joined="${p.joined ? 1 : 0}">${p.joined ? "Nudge" : "Send invite"}</button>` : "";
+    return `<div class="prow">${avatar(p)}<div class="who"><b>${esc(p.name)}${p.host ? " · host" : ""}</b><span class="status ${cls}">${txt}</span></div>${act}</div>`;
+  }).join("");
+}
+function renderWhoSheet() {
+  const box = $("#whoRows"); if (box) box.innerHTML = whoRows();
+}
+function openWhoSheet() {
+  openSheet(`<h2>Who's voting</h2><div class="sub">Green dot = done. Yellow = still swiping. Gray = hasn't opened it.</div>
+    <div id="whoRows" style="margin-top:8px">${whoRows()}</div>
+    <div class="row" style="margin-top:14px"><input id="addName" type="text" maxlength="24" placeholder="Add someone, e.g. Mom" enterkeyhint="send">
+    <button class="btn small" id="addBtn" style="padding:13px 18px">Add</button></div>
+    <button class="btn ghost" id="anyLink">Copy a general invite link</button>`, "who");
+  wireWhoSheet();
+}
+function openInviteSheet(first) {
+  const pending = state.people.filter((p) => !p.joined);
+  openSheet(`<h2>${first ? "Dinner's ready! Invite your people" : "Invite people"}</h2>
+    <div class="sub">${pending.length ? "Send each person their own link so you can see when they've voted." : "Add who's eating so you can see when they've voted, or send one link to everyone."}</div>
+    <div id="whoRows" style="margin-top:8px">${whoRows()}</div>
+    <div class="row" style="margin-top:14px"><input id="addName" type="text" maxlength="24" placeholder="Add someone, e.g. Christina" enterkeyhint="send">
+    <button class="btn small" id="addBtn" style="padding:13px 18px">Add</button></div>
+    <button class="btn ghost" id="anyLink">Send one link to everyone</button>`, "who");
+  wireWhoSheet();
+  const close = $("#sheetClose"); close.textContent = first ? "Start swiping" : "Done";
+  close.onclick = () => { closeSheet(); if (!store.get("kv_coach")) showCoach(); };
+}
+function wireWhoSheet() {
+  $("#whoRows").onclick = (e) => {
+    const b = e.target.closest("[data-nudge]"); if (!b) return;
+    const name = b.dataset.name, joined = b.dataset.joined === "1";
+    const text = joined
+      ? `Hey ${name}! 👋 Still need your vote on where we're eating tonight. Takes 30 seconds:`
+      : `Hey ${name}! Help me pick dinner 🍽️ Swipe right on places you'd eat at, left on ones you wouldn't:`;
+    shareText(text, inviteLink(b.dataset.nudge || null));
+  };
+  const add = async () => {
+    const n = $("#addName").value.trim(); if (!n) return;
+    try { apply(await api("session", { action: "invite", code, member: me, names: [n] })); $("#addName").value = ""; renderWhoSheet(); toast(`Added ${n}. Tap “Send invite” next to their name.`); }
+    catch (e) { toast(e.message); }
+  };
+  $("#addBtn").onclick = add;
+  $("#addName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+  $("#anyLink").onclick = () => shareText("Help pick dinner! Swipe on restaurants with me on Kulinary Decisions 🍽️", inviteLink());
+}
+$("#whoBar").onclick = openWhoSheet;
+$("#share").onclick = () => openInviteSheet(false);
+
+// ---------- coach + match ----------
+function showCoach() {
+  const c = $("#coach");
+  c.innerHTML = `<div class="pop" style="max-width:360px">
+    <div class="hand">👆</div><h2>Time to vote!</h2><div class="sub" style="font-size:15px">Each card is a restaurant near you. Tell us if you'd eat there tonight.</div>
+    <div class="rules">
+      <div class="rule"><div class="g" style="color:var(--green)">♥ →</div><div><b>Swipe right = Yes</b>I'd eat here</div></div>
+      <div class="rule"><div class="g" style="color:var(--nope)">← ✕</div><div><b>Swipe left = No</b>Not feeling it</div></div>
+      <div class="rule"><div class="g" style="color:#ffd24d">↩</div><div><b>Oops? Tap Undo</b>Or change any vote later in “My votes”</div></div>
+    </div>
+    <div class="sub" style="margin-bottom:8px">Prefer tapping? Use the Yes and No buttons.</div>
+    <button class="btn" id="gotIt">Got it, let's go</button></div>`;
+  c.classList.remove("hidden");
+  $("#gotIt").onclick = () => { store.set("kv_coach", "1"); c.classList.add("hidden"); };
+}
 function celebrate(p) {
   if (!p) return;
   const o = $("#overlay");
-  o.innerHTML = `<div class="pop"><div style="font-size:72px">${emojiFor(p)}</div><h1>It's a<br>match!</h1>
-    <p>Everyone wants <b>${esc(p.name)}</b></p>
+  o.innerHTML = `<div class="pop"><div style="font-size:72px">${emojiFor(p)}</div><h1>It's a match!</h1>
+    <p>Everyone said yes to <b>${esc(p.name)}</b></p>
     ${p.mapsUrl ? `<a class="btn" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Let's go ↗</a>` : ""}
     <button class="btn ghost" id="keep">Keep swiping</button></div>`;
   o.classList.remove("hidden");
   $("#keep").onclick = () => o.classList.add("hidden");
 }
 
-$("#share").onclick = async () => {
-  const url = location.origin + "/?join=" + code;
-  const text = `Help pick dinner on Kulinary Decisions! Code ${code}`;
-  try { if (navigator.share) { await navigator.share({ title: "Kulinary Decisions", text, url }); return; } } catch (e) { if (e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(`${text}: ${url}`); toast("Invite link copied"); } catch { toast("Code: " + code); }
-};
-$("#newDinner").onclick = () => { clearInterval(pollTimer); code = null; history.replaceState(null, "", "/"); show(store.get("kv_name") ? "setup" : "home"); };
-
-document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
-$("#joinCode").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#goJoin").click(); });
-
 // ---------- boot ----------
 (async () => {
+  const q = new URLSearchParams(location.search);
+  if (q.get("pc")) store.set("kv_pass", q.get("pc"));
   try { config = await api("config"); } catch {}
   $("#mockBanner").classList.toggle("hidden", !config.mock);
   $("#passWrap").classList.toggle("hidden", !config.needsPasscode);
   $("#pass").value = store.get("kv_pass") || "";
-  const j = new URLSearchParams(location.search).get("join");
+  const j = (q.get("join") || "").toUpperCase(), as = q.get("as");
   if (j) {
-    $("#joinCode").value = j.toUpperCase();
-    if (store.get("kv_name")) $("#goJoin").click();
+    $("#joinCode").value = j;
+    try {
+      if (as) { const s = await api("join", { code: j, member: me, slot: as, name: "" }); store.set("kv_name", s.people.find((p) => p.id === me)?.name || ""); return enterSession(s); }
+      if (store.get("kv_name")) return enterSession(await api("join", { code: j, member: me, name: store.get("kv_name") }));
+      err($("#homeErr"), "You've been invited to a dinner! Type your name at the top, then tap <b>Join</b>.");
+      $("#name").focus();
+    } catch (e) { err($("#homeErr"), e.message); }
   }
 })();
 </script>
