@@ -131,63 +131,88 @@ function miles(a, b) {
   return Math.round(2 * R * Math.asin(Math.sqrt(h)) * 10) / 10;
 }
 
-// opts: {lat,lng,place,cuisine,radiusMi,maxPrice,openNow,mode}
-async function searchPlaces(opts) {
-  const c = CUISINES[opts.cuisine] || CUISINES.anything;
-  if (MOCK) return mockPlaces(opts, c);
+// ---------- drive-time estimate (no live traffic; tuned for Bay Area surface streets) ----------
+// ~2 min to get going + ~2.8 min per straight-line mile (roads wind, lights, traffic)
+const driveMins = (mi) => (mi == null ? null : Math.max(2, Math.round(2 + mi * 2.8)));
+const DRIVE = { corner: 1.1, "10": 2.9, "15": 4.6, "20": 10 }; // max straight-line miles per bucket
+const SORTS = ["rating", "distance", "buzzy"];
 
-  const prefix = opts.mode === "new" ? "new " : "";
-  const what = `${prefix}${c.label ? c.label + " " : ""}restaurants`.trim();
-  const body = { pageSize: 20, includedType: c.type, strictTypeFiltering: c.type !== "restaurant" };
-  const radius = Math.min(Math.max(Number(opts.radiusMi) || 5, 1), 25) * 1609;
-  let center = null;
-  if (opts.lat != null && opts.lng != null) {
-    center = { latitude: Number(opts.lat), longitude: Number(opts.lng) };
-    body.textQuery = what;
-    body.locationBias = { circle: { center, radius } };
-  } else {
-    body.textQuery = `${what} near ${clean(opts.place, 80)}`;
-  }
-  if (opts.openNow) body.openNow = true;
-  const mp = Number(opts.maxPrice) || 4;
-  if (mp < 4) body.priceLevels = PRICE_ENUM.slice(1, mp + 1);
-  if (opts.mode === "top") body.minRating = 4.3;
-
+async function placesCall(body, mask) {
   const r = await fetch("https://places.googleapis.com/v1/places:searchText", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Goog-Api-Key": GOOGLE_KEY, "X-Goog-FieldMask": FIELD_MASK },
+    headers: { "Content-Type": "application/json", "X-Goog-Api-Key": GOOGLE_KEY, "X-Goog-FieldMask": mask },
     body: JSON.stringify(body),
   });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error?.message || "Google Places error");
-
-  let places = (j.places || []).map((p) => ({
-    id: p.id,
-    name: p.displayName?.text || "Unknown",
-    type: p.primaryTypeDisplayName?.text || "Restaurant",
-    rating: p.rating ?? null,
-    reviews: p.userRatingCount ?? 0,
-    price: PRICE[p.priceLevel] || null,
-    address: p.formattedAddress || "",
-    openNow: p.currentOpeningHours?.openNow ?? null,
-    mapsUrl: p.googleMapsUri || "",
-    photo: p.photos?.[0]?.name || null,
-    distance: miles(center, p.location),
-  }));
-
-  // drop places clearly outside the radius when we know the center
-  if (center) places = places.filter((p) => p.distance == null || p.distance <= radius / 1609 + 0.5);
-  return rank(places, opts.mode);
+  return j.places || [];
 }
 
-function rank(places, mode) {
-  const score = (p) => (p.rating || 3.5) * Math.log10((p.reviews || 1) + 10);
-  if (mode === "new") {
-    // Google has no "opened on" date. Proxy for new + buzzy: strong rating, few reviews so far.
-    const gem = (p) => (p.rating || 0) >= 4.3 && p.reviews < 400;
-    return places.sort((a, b) => gem(b) - gem(a) || (b.rating || 0) - (a.rating || 0));
+// opts: {lat,lng,place,cuisine,drive,maxPrice,openNow,sort}
+async function searchPlaces(opts) {
+  const c = CUISINES[opts.cuisine] || CUISINES.anything;
+  const maxMi = DRIVE[opts.drive] || DRIVE["15"];
+  if (MOCK) return mockPlaces(opts, c, maxMi);
+
+  let center = null;
+  if (opts.lat != null && opts.lng != null) {
+    center = { latitude: Number(opts.lat), longitude: Number(opts.lng) };
+  } else {
+    // turn a ZIP / city into a point so drive times work (1 small call)
+    const hit = (await placesCall({ textQuery: clean(opts.place, 80), pageSize: 1 }, "places.location"))[0];
+    center = hit?.location || null;
   }
-  return places.sort((a, b) => score(b) - score(a));
+
+  const what = `${c.label ? c.label + " " : ""}restaurants`;
+  const body = { pageSize: 20, includedType: c.type, strictTypeFiltering: c.type !== "restaurant" };
+  if (center) {
+    body.textQuery = what;
+    body.locationBias = { circle: { center, radius: Math.max(maxMi, 1.5) * 1609 } };
+  } else {
+    body.textQuery = `${what} near ${clean(opts.place, 80)}`;
+  }
+  if (opts.sort === "distance" || opts.drive === "corner") body.rankPreference = "DISTANCE";
+  if (opts.openNow) body.openNow = true;
+  const mp = Number(opts.maxPrice) || 4;
+  if (mp < 4) body.priceLevels = PRICE_ENUM.slice(1, mp + 1);
+
+  const raw = await placesCall(body, FIELD_MASK);
+  if (!center && raw.length) {
+    // last resort: middle of the results
+    const n = raw.length;
+    center = { latitude: raw.reduce((a, p) => a + p.location.latitude, 0) / n, longitude: raw.reduce((a, p) => a + p.location.longitude, 0) / n };
+  }
+  let places = raw.map((p) => {
+    const d = miles(center, p.location);
+    return {
+      id: p.id,
+      name: p.displayName?.text || "Unknown",
+      type: p.primaryTypeDisplayName?.text || "Restaurant",
+      rating: p.rating ?? null,
+      reviews: p.userRatingCount ?? 0,
+      price: PRICE[p.priceLevel] || null,
+      address: p.formattedAddress || "",
+      openNow: p.currentOpeningHours?.openNow ?? null,
+      mapsUrl: p.googleMapsUri || "",
+      photo: p.photos?.[0]?.name || null,
+      distance: d,
+      mins: driveMins(d),
+    };
+  });
+  places = places.filter((p) => p.distance == null || p.distance <= maxMi);
+  return rank(places, opts.sort);
+}
+
+function rank(places, sort) {
+  // rating adjusted for how many people rated it (a 4.9 from 8 reviews shouldn't beat a 4.7 from 2,000)
+  const adj = (p) => ((p.rating || 0) * p.reviews + 4.0 * 50) / (p.reviews + 50);
+  if (sort === "distance") return places.sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99));
+  if (sort === "buzzy") {
+    // Google has no "opened on" date. Proxy for new + buzzy: strong rating, few reviews so far.
+    const buzz = (p) => (p.rating || 0) >= 4.3 && p.reviews >= 10 && p.reviews < 400;
+    return places.sort((a, b) => buzz(b) - buzz(a) || (b.rating || 0) - (a.rating || 0));
+  }
+  return places.sort((a, b) => adj(b) - adj(a));
 }
 
 async function photoUrl(name) {
@@ -205,7 +230,7 @@ async function photoUrl(name) {
   return j.photoUri;
 }
 
-function mockPlaces(opts, c) {
+function mockPlaces(opts, c, maxMi) {
   const names = [
     ["Smoke & Salt BBQ", "Barbecue restaurant"], ["Pho Saigon Noodle House", "Vietnamese restaurant"],
     ["Tandoori Oven", "Indian restaurant"], ["La Victoria Taqueria", "Mexican restaurant"],
@@ -214,14 +239,18 @@ function mockPlaces(opts, c) {
     ["Thai Basil Kitchen", "Thai restaurant"], ["Pasta Pomodoro", "Italian restaurant"],
     ["Seoul Garden BBQ", "Korean restaurant"], ["Oren's Hummus", "Mediterranean restaurant"],
   ];
-  return rank(names.map(([name, type], i) => ({
-    id: "mock" + i, name, type,
-    rating: Math.round((3.8 + ((i * 7) % 12) / 10) * 10) / 10,
-    reviews: [42, 1250, 380, 2100, 870, 95, 160, 3400, 510, 640, 230, 1800][i],
-    price: (i % 3) + 1, address: `${100 + i * 37} Santa Teresa Blvd, San Jose, CA`,
-    openNow: i % 5 !== 0, mapsUrl: "https://maps.google.com/?q=" + encodeURIComponent(name),
-    photo: null, distance: Math.round((0.4 + i * 0.6) * 10) / 10,
-  })), opts.mode);
+  const all = names.map(([name, type], i) => {
+    const d = Math.round((0.3 + i * 0.4) * 10) / 10;
+    return {
+      id: "mock" + i, name, type,
+      rating: Math.round((3.8 + ((i * 7) % 12) / 10) * 10) / 10,
+      reviews: [42, 1250, 380, 2100, 870, 95, 160, 3400, 510, 640, 230, 1800][i],
+      price: (i % 3) + 1, address: `${100 + i * 37} Santa Teresa Blvd, San Jose, CA`,
+      openNow: i % 5 !== 0, mapsUrl: "https://maps.google.com/?q=" + encodeURIComponent(name),
+      photo: null, distance: d, mins: driveMins(d),
+    };
+  });
+  return rank(all.filter((p) => p.distance <= maxMi), opts.sort);
 }
 
 // ---------- session state ----------
@@ -235,25 +264,36 @@ async function loadState(code) {
 }
 
 function summarize({ s, members, swipes }, me) {
-  const ids = Object.keys(members);
-  const people = ids.map((id) => {
-    const m = JSON.parse(members[id]);
-    return { id, name: m.name, done: Object.keys(swipes[id] || {}).length >= s.places.length, swiped: Object.keys(swipes[id] || {}).length };
-  });
-  const tally = s.places.map((p) => {
-    const likes = ids.filter((id) => swipes[id]?.[p.id] === "1").length;
-    return { id: p.id, likes };
-  });
-  const matches = ids.length >= 2
-    ? s.places.filter((p) => ids.every((id) => swipes[id]?.[p.id] === "1")).map((p) => p.id)
-    : [];
+  const total = s.places.length;
+  const mem = Object.entries(members).map(([id, v]) => ({ id, ...JSON.parse(v) }));
+  const stat = (id) => {
+    const n = Object.keys(swipes[id] || {}).length;
+    return { swiped: n, done: n >= total };
+  };
+  const people = [];
+  const host = mem.find((m) => m.id === s.host);
+  if (host) people.push({ id: host.id, name: host.name, joined: true, host: true, ...stat(host.id) });
+  for (const sl of s.invited || []) {
+    const m = mem.find((x) => x.slot === sl.id);
+    if (m && m.id === s.host) continue;
+    people.push(m ? { id: m.id, slot: sl.id, name: m.name, joined: true, ...stat(m.id) }
+                  : { slot: sl.id, name: sl.name, joined: false, swiped: 0, done: false });
+  }
+  for (const m of mem) if (m.id !== s.host && !m.slot) people.push({ id: m.id, name: m.name, joined: true, ...stat(m.id) });
+
+  const ids = mem.map((m) => m.id);
+  const tally = s.places.map((p) => ({ id: p.id, likes: ids.filter((id) => swipes[id]?.[p.id] === "1").length }));
+  const waitingOnInvites = people.some((p) => !p.joined);
+  const matches = ids.length >= 2 && !waitingOnInvites ? s.places.filter((p) => ids.every((id) => swipes[id]?.[p.id] === "1")).map((p) => p.id) : [];
   return {
     code: s.code, host: s.host, filters: s.filters, places: s.places, mock: !!s.mock,
-    people, matches, tally, mySwipes: swipes[me] || {}, total: s.places.length,
+    people, matches, tally, mySwipes: swipes[me] || {}, total,
   };
 }
 
+const newSlot = () => Math.random().toString(36).slice(2, 10);
+
 module.exports = {
   kv, send, readBody, query, clean, isId, isCode, newCode, searchPlaces, photoUrl,
-  loadState, summarize, APP_PASSCODE, MOCK, CUISINES,
+  loadState, summarize, newSlot, APP_PASSCODE, MOCK, CUISINES, SORTS, DRIVE,
 };
